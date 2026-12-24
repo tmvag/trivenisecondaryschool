@@ -1,36 +1,40 @@
 # Triveni Secondary School Website
 
-A simple, static school website built with HTML, CSS and plain JavaScript.
+A simple static multi-page website for Triveni Secondary School, built with HTML, CSS, JavaScript and Vite. It does not require Firebase or a database.
 
-## Folder structure
+## Pages
 
-```
-.
-├── index.html          # Website page and content sections
-├── style.css           # All colours, layout and responsive design
-├── package.json        # Small development setup (Vite only)
-├── vite.config.js      # Vite configuration
-├── public/
-│   └── images/         # School photos and emblem
-└── src/
-    ├── main.js         # Website behaviour (slider, menu, cards)
-    └── data.js         # Easy-to-edit school details, programs and notices
-```
+Each page is a separate HTML file and contains its own CSS inside a `<style>` block:
+
+- `index.html` — Home
+- `about.html` — About
+- `programs.html` — Academic Programs
+- `principal.html` — Principal
+- `notices.html` — Notices
+- `gallery.html` — Gallery
+- `admissions.html` — Admissions
+- `contact.html` — Contact
+
+The navigation links open separate pages rather than jumping to sections on one long page.
+
+## Edit school content
+
+- Edit `src/data.js` to update the school introduction, academic programs, home slider images and notices.
+- Replace or add school photos in `public/images/`. Keep the filenames used by the pages, or update the image paths in the HTML/data file.
+- To change a page's appearance, edit the CSS inside that page's own `<style>` block.
 
 ## Run locally
 
-1. Install Node.js.
-2. Open this folder in a terminal.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open the local URL shown in the terminal.
+```bash
+npm install
+npm run dev
+```
 
-## Where to edit
+## Production build
 
-- Text, programs and notices: `src/data.js`
-- Page sections and headings: `index.html`
-- Colours, spacing, fonts and mobile layout: `style.css`
-- Slider and mobile menu behaviour: `src/main.js`
-- School images: replace the files inside `public/images/` while keeping their filenames, or update the image paths in `index.html` and `src/data.js`.
+```bash
+npm run build
+npm run preview
+```
 
-This website does not use Firebase, a database, a login system, a CMS or a server-side API. Notices and other content are edited directly in the files and deployed as a normal static website.
+Vite is configured to build all eight HTML pages. The `dist/` folder is the deployment output.
