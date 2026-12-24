@@ -14,7 +14,7 @@ import { school } from "./data.js";
 function RouteEffects() {
   const location = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "auto" });
     const pageName = location.pathname === "/" ? "Home" : location.pathname.slice(1).replace(/^./, (letter) => letter.toUpperCase());
     document.title = pageName + " | " + school.name;
   }, [location.pathname]);
