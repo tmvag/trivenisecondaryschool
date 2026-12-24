@@ -4,6 +4,7 @@
   <url><loc>https://mytrivenischool.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/programs</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/principal</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/teachers</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/notices</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/gallery</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/admissions</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
