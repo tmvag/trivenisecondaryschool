@@ -103,3 +103,31 @@
 @media(max-width:700px){.teacher-card--featured{grid-template-columns:155px minmax(0,1fr)}.teacher-card--featured .teacher-card__profile{min-height:205px}.teacher-card--featured .teacher-card__portrait{width:105px;height:125px}.teacher-card--featured .teacher-card__body{padding:20px}.teacher-grid{gap:15px}}
 @media(max-width:560px){.teacher-card--featured{grid-template-columns:112px minmax(0,1fr);min-height:190px}.teacher-card--featured .teacher-card__profile{min-height:190px;padding:8px 4px}.teacher-card--featured .teacher-card__portrait{width:83px;height:105px}.teacher-card--featured .teacher-card__body{padding:15px 13px}.teacher-card--featured .teacher-card__body h3{font-size:20px}.teacher-card--featured .teacher-card__contacts a{font-size:9px}.teacher-grid{grid-template-columns:1fr}.teacher-card{grid-template-columns:112px minmax(0,1fr)}.teacher-card__profile{min-height:170px}.teacher-card__body{padding:14px 13px}}
 @media(prefers-reduced-motion:reduce){.teacher-card,.teacher-card__portrait,.teacher-card__profile{transition:none!important}.teacher-card:hover,.teacher-card:hover .teacher-card__portrait{transform:none!important}}
+
+
+/* Latest notice ticker and entry popup */
+.notice-ticker{position:relative;z-index:30;display:flex;min-height:43px;align-items:center;overflow:hidden;border-bottom:1px solid #f1c6c6;background:#fff7f7}
+.notice-ticker__label{position:relative;z-index:2;display:flex;min-height:43px;flex:0 0 auto;align-items:center;padding:0 17px;color:#fff;background:#b91c1c;font-size:10px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+.notice-ticker__window{min-width:0;flex:1;overflow:hidden}
+.notice-ticker__track{display:flex;width:max-content;align-items:center;animation:noticeTickerRight 32s linear infinite}
+.notice-ticker__item{display:flex;min-height:43px;align-items:center;gap:25px;padding:0 35px;color:#b42323;font-size:12px;font-weight:700;white-space:nowrap}
+.notice-ticker__item span{color:#7f1717;font-size:10px;font-weight:900}
+.notice-ticker:hover .notice-ticker__track,.notice-ticker:focus-within .notice-ticker__track{animation-play-state:paused}
+@keyframes noticeTickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.notice-popup-backdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;overflow-y:auto;padding:24px;background:rgba(12,25,16,.66);backdrop-filter:blur(5px)}
+.notice-popup{position:relative;width:min(560px,100%);max-height:min(88vh,760px);overflow-y:auto;border:1px solid #eadada;border-radius:13px;background:#fff;box-shadow:0 25px 90px rgba(0,0,0,.28);animation:noticePopupIn .24s ease-out}
+.notice-popup__topline{display:flex;min-height:48px;align-items:center;justify-content:space-between;padding:0 19px;color:#fff;background:#a91e22;font-size:10px;font-weight:900;letter-spacing:1px}
+.notice-popup__close{display:grid;width:34px;height:34px;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;color:#fff;background:transparent;font-size:25px;line-height:1;cursor:pointer}
+.notice-popup__close:hover{background:rgba(255,255,255,.16)}
+.notice-popup__content{padding:clamp(23px,5vw,38px)}
+.notice-popup__eyebrow{margin:0 0 10px;color:#b42323;font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.notice-popup__category{display:inline-flex;margin-bottom:12px;padding:5px 9px;border-radius:4px;color:#a51e22;background:#fff0f0;font-size:10px;font-weight:800}
+.notice-popup__content h2{margin:0 0 9px;color:#1d2b21;font-size:clamp(24px,4vw,32px);line-height:1.2;letter-spacing:-.7px}
+.notice-popup__date{margin:0 0 18px;color:#778178;font-size:11px;font-weight:700}
+.notice-popup__description{margin:0;color:#48564b;font-size:14px;line-height:1.8}
+.notice-popup__demo{margin:18px 0 0;padding:10px 12px;border-left:3px solid #c58b23;color:#78551a;background:#fff9e9;font-size:11px;font-weight:700}
+.notice-popup__actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.notice-popup__footer{padding:13px 20px;border-top:1px solid #f0e7e7;color:#8a7777;background:#fffafa;font-size:10px;text-align:center}
+@keyframes noticePopupIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.notice-ticker__label{padding-inline:11px;font-size:9px}.notice-ticker__item{gap:16px;padding-inline:22px;font-size:11px}.notice-popup-backdrop{align-items:center;padding:14px}.notice-popup__actions{flex-direction:column}.notice-popup__actions .button{width:100%}}
+@media(prefers-reduced-motion:reduce){.notice-ticker__track{animation:none;transform:none}.notice-popup{animation:none}}
