@@ -8,6 +8,7 @@ import FacultyDetail from "./pages/FacultyDetail.jsx";
 import Principal from "./pages/Principal.jsx";
 import Teachers from "./pages/Teachers.jsx";
 import Notices from "./pages/Notices.jsx";
+import NoticeDetail from "./pages/NoticeDetail.jsx";
 import Gallery from "./pages/Gallery.jsx";
 import Admissions from "./pages/Admissions.jsx";
 import Contact from "./pages/Contact.jsx";
@@ -40,6 +41,7 @@ function AppRoutes() {
           <Route path="/principal" element={<Principal />} />
           <Route path="/teachers" element={<Teachers />} />
           <Route path="/notices" element={<Notices />} />
+          <Route path="/notices/:noticeId" element={<NoticeDetail />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/admissions" element={<Admissions />} />
           <Route path="/contact" element={<Contact />} />
