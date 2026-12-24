@@ -1,6 +1,0 @@
-{
-  "name": "Triveni Secondary School",
-  "description": "Complete digital school website and School Management Information System (SMIS) for Triveni Secondary School, Katari-4, Udayapur, Nepal.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
