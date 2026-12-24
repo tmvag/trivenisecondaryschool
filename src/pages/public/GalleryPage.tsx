@@ -52,7 +52,7 @@ export function GalleryPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
           <ImageIcon className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-sm text-slate-600">
-            {t('No gallery items published yet. Administrators can upload photos and embed YouTube videos in Admin → Gallery.', 'हालसम्म कुनै ग्यालेरी सामग्री प्रकाशित भएको छैन।')}
+            {t('No gallery items published yet.', 'हालसम्म कुनै ग्यालेरी सामग्री प्रकाशित भएको छैन।')}
           </p>
         </div>
       ) : (

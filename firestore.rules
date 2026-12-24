@@ -6,56 +6,8 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // ---------------------------------------------------------
-    // Global Hardened Helper Primitives
-    // ---------------------------------------------------------
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
-    }
-
-    function isValidCodeHash(hash) {
-      return hash is string && hash.size() == 64 && hash.matches('^[a-f0-9]+$');
-    }
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
-    // Strictly ONLY firestore.bib@gmail.com (verified) is authorized for Admin Portal
-    function isAuthorizedAdmin() {
-      return isVerified() && request.auth.token.email == 'firestore.bib@gmail.com';
-    }
-
-    function isSuperAdmin() {
-      return isAuthorizedAdmin();
-    }
-
-    function isSchoolAdmin() {
-      return isAuthorizedAdmin();
-    }
-
-    function isContentEditor() {
-      return isAuthorizedAdmin();
-    }
-
-    function isAcademicStaff() {
-      return isAuthorizedAdmin();
-    }
-
-    function isExamStaff() {
-      return isAuthorizedAdmin();
-    }
-
-    function isAccountant() {
-      return isAuthorizedAdmin();
-    }
-
-    function isStaffMember() {
-      return isAuthorizedAdmin();
     }
 
     function strOk(val, maxLen) {
@@ -63,7 +15,7 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------
-    // Public Website Configuration & Content
+    // Public Website Configuration & Published Content (Read-Only)
     // ---------------------------------------------------------
     match /test/{docId} {
       allow read: if isValidId(docId) && docId == 'connection';
@@ -73,204 +25,129 @@ service cloud.firestore {
     match /schoolSettings/{docId} {
       allow get: if isValidId(docId);
       allow list: if true;
-      allow create, update: if isValidId(docId) && isAuthorizedAdmin() && request.resource.data.keys().size() <= 60;
-      allow delete: if isValidId(docId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /navigation/{itemId} {
       allow get: if isValidId(itemId);
       allow list: if true;
-      allow create, update, delete: if isValidId(itemId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /homepageSections/{sectionId} {
       allow get: if isValidId(sectionId);
       allow list: if true;
-      allow create, update, delete: if isValidId(sectionId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /sliders/{slideId} {
-      allow get: if isValidId(slideId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(slideId) && isAuthorizedAdmin();
+      allow get: if isValidId(slideId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /programs/{programId} {
       allow get: if isValidId(programId);
       allow list: if true;
-      allow create, update, delete: if isValidId(programId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /pages/{pageId} {
-      allow get: if isValidId(pageId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(pageId) && isAuthorizedAdmin();
+      allow get: if isValidId(pageId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /notices/{noticeId} {
-      allow get: if isValidId(noticeId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(noticeId) && isAuthorizedAdmin();
+      allow get: if isValidId(noticeId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /events/{eventId} {
-      allow get: if isValidId(eventId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(eventId) && isAuthorizedAdmin();
+      allow get: if isValidId(eventId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /galleryAlbums/{albumId} {
-      allow get: if isValidId(albumId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(albumId) && isAuthorizedAdmin();
+      allow get: if isValidId(albumId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /media/{mediaId} {
-      allow get: if isValidId(mediaId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(mediaId) && isAuthorizedAdmin();
+      allow get: if isValidId(mediaId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /downloads/{downloadId} {
-      allow get: if isValidId(downloadId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(downloadId) && isAuthorizedAdmin();
+      allow get: if isValidId(downloadId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     match /smc/{memberId} {
-      allow get: if isValidId(memberId) && (resource.data.isPublic == true || isAuthorizedAdmin());
-      allow list: if resource.data.isPublic == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(memberId) && isAuthorizedAdmin();
+      allow get: if isValidId(memberId) && resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow write: if false;
     }
 
-    // ---------------------------------------------------------
-    // Teachers & Staff (publicly readable only when isPublic == true)
-    // ---------------------------------------------------------
     match /teachers/{teacherId} {
-      allow get: if isValidId(teacherId) && (resource.data.isPublic == true || isAuthorizedAdmin());
-      allow list: if resource.data.isPublic == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(teacherId) && isAuthorizedAdmin();
+      allow get: if isValidId(teacherId) && resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow write: if false;
     }
 
     match /staff/{staffId} {
-      allow get: if isValidId(staffId) && (resource.data.isPublic == true || isAuthorizedAdmin());
-      allow list: if resource.data.isPublic == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(staffId) && isAuthorizedAdmin();
+      allow get: if isValidId(staffId) && resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow write: if false;
     }
 
-    // ---------------------------------------------------------
-    // Users & RBAC Roles (strictly locked to authorized admin)
-    // ---------------------------------------------------------
-    match /users/{userId} {
-      allow get: if isValidId(userId) && (isAuthorizedAdmin() || (isSignedIn() && request.auth.uid == userId));
-      allow list: if isAuthorizedAdmin();
-      allow create: if isValidId(userId) && (
-        isAuthorizedAdmin() ||
-        (
-          isVerified() &&
-          request.auth.uid == userId &&
-          request.resource.data.role == 'student' &&
-          request.resource.data.active == true &&
-          strOk(request.resource.data.email, 150) &&
-          request.resource.data.email == request.auth.token.email &&
-          strOk(request.resource.data.displayName, 120)
-        )
-      );
-      allow update: if isValidId(userId) && (
-        isAuthorizedAdmin() ||
-        (
-          isVerified() &&
-          request.auth.uid == userId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt', 'photoUrl']) &&
-          request.resource.data.role == resource.data.role &&
-          request.resource.data.active == resource.data.active
-        )
-      );
-      allow delete: if isValidId(userId) && isAuthorizedAdmin();
+    match /scholarships/{scholarshipId} {
+      allow get: if isValidId(scholarshipId) && resource.data.isPublic == true;
+      allow list: if resource.data.isPublic == true;
+      allow write: if false;
     }
 
-    match /roles/{roleId} {
-      allow get: if isValidId(roleId) && isAuthorizedAdmin();
-      allow list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(roleId) && isAuthorizedAdmin();
-    }
-
-    // ---------------------------------------------------------
-    // Secure Hashed Student & Parent Portal Codes
-    // Document ID MUST be the 64-char SHA-256 hex digest of the login code.
-    // Public `list` is STRICTLY FORBIDDEN so codes can never be scraped.
-    // Only exact-hash `get` is permitted for active accounts.
-    // ---------------------------------------------------------
-    match /portalCodes/{codeHash} {
-      allow get: if isValidCodeHash(codeHash) && (isAuthorizedAdmin() || resource.data.active == true);
-      allow list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidCodeHash(codeHash) && isAuthorizedAdmin();
-    }
-
-    // Plain-text credential vault strictly readable/writable ONLY by authorized admin
-    match /studentCredentials/{studentDocId} {
-      allow get, list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(studentDocId) && isAuthorizedAdmin();
-    }
-
-    // ---------------------------------------------------------
-    // Academics & School Management (Admin-only for private PII)
-    // ---------------------------------------------------------
     match /academicSessions/{sessionId} {
       allow get: if isValidId(sessionId);
       allow list: if true;
-      allow create, update, delete: if isValidId(sessionId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /classes/{classId} {
       allow get: if isValidId(classId);
       allow list: if true;
-      allow create, update, delete: if isValidId(classId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /subjects/{subjectId} {
       allow get: if isValidId(subjectId);
       allow list: if true;
-      allow create, update, delete: if isValidId(subjectId) && isAuthorizedAdmin();
-    }
-
-    match /students/{studentId} {
-      allow get: if isValidId(studentId) && isAuthorizedAdmin();
-      allow list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(studentId) && isAuthorizedAdmin();
-    }
-
-    match /attendance/{recordId} {
-      allow get: if isValidId(recordId) && isAuthorizedAdmin();
-      allow list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(recordId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
     match /examinations/{examId} {
       allow get: if isValidId(examId);
       allow list: if true;
-      allow create, update, delete: if isValidId(examId) && isAuthorizedAdmin();
+      allow write: if false;
     }
 
-    match /marks/{markId} {
-      allow get: if isValidId(markId) && isAuthorizedAdmin();
-      allow list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(markId) && isAuthorizedAdmin();
-    }
-
-    // Public published results ONLY (sanitized symbolNo lookup, no private contact PII)
+    // Public published results lookup only
     match /results/{resultId} {
-      allow get: if isValidId(resultId) && (resource.data.published == true || isAuthorizedAdmin());
-      allow list: if resource.data.published == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(resultId) && isAuthorizedAdmin();
+      allow get: if isValidId(resultId) && resource.data.published == true;
+      allow list: if resource.data.published == true;
+      allow write: if false;
     }
 
     // ---------------------------------------------------------
-    // Admissions (public submit + sanitized exact-ID status tracker)
+    // Public Online Admissions & Contact Form Submissions
     // ---------------------------------------------------------
     match /admissions/{applicationId} {
-      allow get: if isValidId(applicationId) && isAuthorizedAdmin();
-      allow list: if isAuthorizedAdmin();
+      allow read, update, delete: if false;
       allow create: if isValidId(applicationId)
         && strOk(request.resource.data.applicationNo, 40)
         && strOk(request.resource.data.applicantName, 140)
@@ -279,68 +156,26 @@ service cloud.firestore {
         && strOk(request.resource.data.guardianPhone, 40)
         && request.resource.data.status == 'Submitted'
         && request.resource.data.keys().size() <= 35;
-      allow update, delete: if isValidId(applicationId) && isAuthorizedAdmin();
     }
 
     match /admissionStatus/{applicationNo} {
       allow get: if isValidId(applicationNo);
-      allow list: if isAuthorizedAdmin();
+      allow list, update, delete: if false;
       allow create: if isValidId(applicationNo)
         && request.resource.data.keys().hasAll(['applicationNo', 'applicantName', 'applyingGrade', 'status'])
         && request.resource.data.keys().hasOnly(['applicationNo', 'applicantName', 'applyingGrade', 'stream', 'status', 'remarks', 'updatedAt'])
         && strOk(request.resource.data.applicationNo, 40)
         && strOk(request.resource.data.applicantName, 140)
         && request.resource.data.status == 'Submitted';
-      allow update, delete: if isValidId(applicationNo) && isAuthorizedAdmin();
     }
 
-    // ---------------------------------------------------------
-    // Fees, Payments & Scholarships (restricted strictly to admin)
-    // ---------------------------------------------------------
-    match /feeCategories/{catId} {
-      allow get, list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(catId) && isAuthorizedAdmin();
-    }
-
-    match /feeRecords/{recordId} {
-      allow get, list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(recordId) && isAuthorizedAdmin();
-    }
-
-    match /payments/{paymentId} {
-      allow get, list: if isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(paymentId) && isAuthorizedAdmin();
-    }
-
-    match /scholarships/{scholarshipId} {
-      allow get: if isValidId(scholarshipId) && (resource.data.isPublic == true || isAuthorizedAdmin());
-      allow list: if resource.data.isPublic == true || isAuthorizedAdmin();
-      allow create, update, delete: if isValidId(scholarshipId) && isAuthorizedAdmin();
-    }
-
-    // ---------------------------------------------------------
-    // Contact Messages, Notifications, Audit Logs
-    // ---------------------------------------------------------
     match /messages/{messageId} {
-      allow get, list: if isAuthorizedAdmin();
+      allow read, update, delete: if false;
       allow create: if isValidId(messageId)
         && strOk(request.resource.data.senderName, 120)
         && strOk(request.resource.data.subject, 160)
         && strOk(request.resource.data.message, 3000)
         && request.resource.data.keys().size() <= 12;
-      allow update, delete: if isValidId(messageId) && isAuthorizedAdmin();
-    }
-
-    match /notifications/{notificationId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isValidId(notificationId) && isAuthorizedAdmin();
-    }
-
-    match /activityLogs/{logId} {
-      allow get, list: if isAuthorizedAdmin();
-      allow create: if isValidId(logId) && isAuthorizedAdmin() && request.resource.data.keys().size() <= 15;
-      allow update: if false;
-      allow delete: if isValidId(logId) && isAuthorizedAdmin();
     }
   }
 }

@@ -58,14 +58,14 @@ export function ContactPage() {
               <Phone className="w-4 h-4 text-[#14532D] shrink-0 mt-1" />
               <div>
                 <p className="font-semibold text-slate-900">{t('Telephone', 'फोन')}</p>
-                <p className="text-slate-600">{settings.phone || t('Not configured yet — update in Admin Settings', 'प्रशासन प्यानलबाट अद्यावधिक गर्नुहोस्')}</p>
+                <p className="text-slate-600">{settings.phone || t('Available at the school office', 'विद्यालय कार्यालयमा सम्पर्क गर्नुहोस्')}</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Mail className="w-4 h-4 text-[#14532D] shrink-0 mt-1" />
               <div>
                 <p className="font-semibold text-slate-900">{t('Email', 'इमेल')}</p>
-                <p className="text-slate-600">{settings.email || t('Not configured yet — update in Admin Settings', 'प्रशासन प्यानलबाट अद्यावधिक गर्नुहोस्')}</p>
+                <p className="text-slate-600">{settings.email || t('Use the inquiry form to reach us', 'सन्देश फारम प्रयोग गर्नुहोस्')}</p>
               </div>
             </div>
             <a

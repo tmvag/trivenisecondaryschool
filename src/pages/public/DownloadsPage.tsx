@@ -44,7 +44,7 @@ export function DownloadsPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
           <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-sm text-slate-600">
-            {t('No documents published in this category yet. Administrators can upload files in Admin → Downloads.', 'यस वर्गमा हालसम्म कुनै कागजात उपलब्ध छैन।')}
+            {t('No documents published in this category yet.', 'यस वर्गमा हालसम्म कुनै कागजात उपलब्ध छैन।')}
           </p>
         </div>
       ) : (

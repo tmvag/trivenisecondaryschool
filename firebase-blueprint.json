@@ -2,7 +2,7 @@
   "entities": {
     "SchoolSettings": {
       "title": "SchoolSettings",
-      "description": "Global institutional identity, contact details, theme, SEO, and ticker configuration.",
+      "description": "Global institutional identity, contact details, theme, and ticker configuration.",
       "type": "object",
       "properties": {
         "nameEn": { "type": "string", "maxLength": 150 },
@@ -12,210 +12,26 @@
         "affiliation": { "type": "string", "maxLength": 150 },
         "levels": { "type": "string", "maxLength": 100 },
         "principalName": { "type": "string", "maxLength": 120 },
-        "principalNameNe": { "type": "string", "maxLength": 120 },
-        "principalPhotoUrl": { "type": "string", "maxLength": 1000 },
-        "principalMessageEn": { "type": "string", "maxLength": 4000 },
-        "principalMessageNe": { "type": "string", "maxLength": 4000 },
         "addressEn": { "type": "string", "maxLength": 300 },
-        "addressNe": { "type": "string", "maxLength": 300 },
-        "email": { "type": "string", "maxLength": 150 },
-        "phone": { "type": "string", "maxLength": 60 },
-        "establishedDate": { "type": "string", "maxLength": 60 },
-        "logoUrl": { "type": "string", "maxLength": 1000 },
-        "mapEmbedUrl": { "type": "string", "maxLength": 1000 },
-        "primaryColor": { "type": "string", "maxLength": 30 },
-        "accentColor": { "type": "string", "maxLength": 30 },
-        "tickerEnabled": { "type": "boolean" },
-        "tickerSpeedSeconds": { "type": "number" },
-        "seoTitle": { "type": "string", "maxLength": 160 },
-        "seoDescription": { "type": "string", "maxLength": 350 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["nameEn", "nameNe", "schoolCode", "principalName", "addressEn"]
     },
-    "UserProfile": {
-      "title": "UserProfile",
-      "description": "Authenticated user profile with RBAC role assignment.",
-      "type": "object",
-      "properties": {
-        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "maxLength": 150 },
-        "displayName": { "type": "string", "maxLength": 120 },
-        "role": { "type": "string", "enum": ["super_admin", "principal", "school_admin", "teacher", "accountant", "exam_controller", "content_editor", "dept_head", "student", "parent"] },
-        "active": { "type": "boolean" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["uid", "email", "displayName", "role", "active"]
-    },
-    "NavigationItem": {
-      "title": "NavigationItem",
-      "description": "Configurable public website navigation item.",
-      "type": "object",
-      "properties": {
-        "labelEn": { "type": "string", "maxLength": 80 },
-        "labelNe": { "type": "string", "maxLength": 80 },
-        "path": { "type": "string", "maxLength": 200 },
-        "order": { "type": "number" },
-        "visible": { "type": "boolean" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["labelEn", "path", "order", "visible"]
-    },
-    "HomepageSection": {
-      "title": "HomepageSection",
-      "description": "No-code configurable homepage section block.",
-      "type": "object",
-      "properties": {
-        "type": { "type": "string", "maxLength": 60 },
-        "titleEn": { "type": "string", "maxLength": 160 },
-        "titleNe": { "type": "string", "maxLength": 160 },
-        "subtitleEn": { "type": "string", "maxLength": 600 },
-        "subtitleNe": { "type": "string", "maxLength": 600 },
-        "buttonLabel": { "type": "string", "maxLength": 80 },
-        "buttonLink": { "type": "string", "maxLength": 200 },
-        "backgroundStyle": { "type": "string", "maxLength": 40 },
-        "order": { "type": "number" },
-        "visible": { "type": "boolean" },
-        "updatedAt": { "type": "string", "format": "date-time" }
-      },
-      "required": ["type", "titleEn", "order", "visible"]
-    },
-    "Slide": {
-      "title": "Slide",
-      "description": "Hero banner slider entry.",
-      "type": "object",
-      "properties": {
-        "titleEn": { "type": "string", "maxLength": 160 },
-        "titleNe": { "type": "string", "maxLength": 160 },
-        "captionEn": { "type": "string", "maxLength": 400 },
-        "captionNe": { "type": "string", "maxLength": 400 },
-        "imageUrl": { "type": "string", "maxLength": 1000 },
-        "ctaLabel": { "type": "string", "maxLength": 60 },
-        "ctaLink": { "type": "string", "maxLength": 200 },
-        "order": { "type": "number" },
-        "published": { "type": "boolean" }
-      },
-      "required": ["titleEn", "imageUrl", "order", "published"]
-    },
-    "CmsPage": {
-      "title": "CmsPage",
-      "description": "Custom institutional or About page built via Page Builder.",
-      "type": "object",
-      "properties": {
-        "slug": { "type": "string", "maxLength": 100, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "titleEn": { "type": "string", "maxLength": 160 },
-        "titleNe": { "type": "string", "maxLength": 160 },
-        "category": { "type": "string", "maxLength": 60 },
-        "contentEn": { "type": "string", "maxLength": 20000 },
-        "contentNe": { "type": "string", "maxLength": 20000 },
-        "published": { "type": "boolean" },
-        "order": { "type": "number" }
-      },
-      "required": ["slug", "titleEn", "published"]
-    },
     "Notice": {
       "title": "Notice",
-      "description": "Official school notice, announcement, or ticker alert.",
+      "description": "Published school notice or announcement.",
       "type": "object",
       "properties": {
         "titleEn": { "type": "string", "maxLength": 220 },
-        "titleNe": { "type": "string", "maxLength": 220 },
         "category": { "type": "string", "maxLength": 60 },
-        "body": { "type": "string", "maxLength": 10000 },
-        "attachmentUrl": { "type": "string", "maxLength": 1000 },
-        "attachmentName": { "type": "string", "maxLength": 200 },
         "publishDate": { "type": "string", "maxLength": 30 },
-        "publishDateBs": { "type": "string", "maxLength": 30 },
-        "expiryDate": { "type": "string", "maxLength": 30 },
-        "pinned": { "type": "boolean" },
-        "showInTicker": { "type": "boolean" },
         "published": { "type": "boolean" }
       },
       "required": ["titleEn", "category", "publishDate", "published"]
     },
-    "Student": {
-      "title": "Student",
-      "description": "Protected student record (restricted to authorized staff/admins/linked user).",
-      "type": "object",
-      "properties": {
-        "admissionNo": { "type": "string", "maxLength": 40 },
-        "studentId": { "type": "string", "maxLength": 40 },
-        "symbolNo": { "type": "string", "maxLength": 40 },
-        "fullName": { "type": "string", "maxLength": 140 },
-        "nameNe": { "type": "string", "maxLength": 140 },
-        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
-        "dobAd": { "type": "string", "maxLength": 20 },
-        "dobBs": { "type": "string", "maxLength": 20 },
-        "faculty": { "type": "string", "maxLength": 80 },
-        "grade": { "type": "string", "maxLength": 40 },
-        "section": { "type": "string", "maxLength": 20 },
-        "rollNo": { "type": "string", "maxLength": 20 },
-        "contactNumber": { "type": "string", "maxLength": 40 },
-        "session": { "type": "string", "maxLength": 30 },
-        "academicYear": { "type": "string", "maxLength": 30 },
-        "guardianName": { "type": "string", "maxLength": 140 },
-        "guardianPhone": { "type": "string", "maxLength": 40 },
-        "parents": { "type": "array" },
-        "enrollmentStatus": { "type": "string", "enum": ["Enrolled", "Active", "Transferred", "Graduated", "Archived"] },
-        "status": { "type": "string", "enum": ["Active", "Transferred", "Graduated", "Archived"] }
-      },
-      "required": ["studentId", "fullName", "grade", "session", "status"]
-    },
-    "PortalCodeRecord": {
-      "title": "PortalCodeRecord",
-      "description": "Hashed student/parent login projection keyed by 64-char SHA-256 hex digest. Public list forbidden; exact-hash get only when active.",
-      "type": "object",
-      "properties": {
-        "codeHash": { "type": "string", "maxLength": 64, "pattern": "^[a-f0-9]+$" },
-        "role": { "type": "string", "enum": ["student", "parent"] },
-        "active": { "type": "boolean" },
-        "studentDocId": { "type": "string", "maxLength": 128 },
-        "studentId": { "type": "string", "maxLength": 40 },
-        "fullName": { "type": "string", "maxLength": 140 },
-        "faculty": { "type": "string", "maxLength": 80 },
-        "grade": { "type": "string", "maxLength": 40 },
-        "enrollmentStatus": { "type": "string", "maxLength": 40 }
-      },
-      "required": ["codeHash", "role", "active", "studentDocId", "studentId", "fullName", "faculty", "grade"]
-    },
-    "StudentCredentials": {
-      "title": "StudentCredentials",
-      "description": "Admin-only vault storing generated Student and Parent login codes and hashes for display, copy, regeneration, and revocation.",
-      "type": "object",
-      "properties": {
-        "studentDocId": { "type": "string", "maxLength": 128 },
-        "studentId": { "type": "string", "maxLength": 40 },
-        "fullName": { "type": "string", "maxLength": 140 },
-        "faculty": { "type": "string", "maxLength": 80 },
-        "grade": { "type": "string", "maxLength": 40 },
-        "studentCode": { "type": "string", "maxLength": 40 },
-        "studentCodeHash": { "type": "string", "maxLength": 64 },
-        "studentCodeActive": { "type": "boolean" },
-        "parentCode": { "type": "string", "maxLength": 40 },
-        "parentCodeHash": { "type": "string", "maxLength": 64 },
-        "parentCodeActive": { "type": "boolean" }
-      },
-      "required": ["studentDocId", "studentCode", "studentCodeHash", "parentCode", "parentCodeHash"]
-    },
-    "Teacher": {
-      "title": "Teacher",
-      "description": "Publicly visible teacher directory fields separated from private payroll/contact if needed.",
-      "type": "object",
-      "properties": {
-        "fullName": { "type": "string", "maxLength": 140 },
-        "designation": { "type": "string", "maxLength": 100 },
-        "department": { "type": "string", "maxLength": 100 },
-        "subject": { "type": "string", "maxLength": 120 },
-        "qualification": { "type": "string", "maxLength": 120 },
-        "isPublic": { "type": "boolean" },
-        "status": { "type": "string", "enum": ["Active", "On Leave", "Archived"] }
-      },
-      "required": ["fullName", "designation", "isPublic", "status"]
-    },
     "PublishedResult": {
       "title": "PublishedResult",
-      "description": "Sanitized published examination result record safe for public lookup by symbol number.",
+      "description": "Sanitized published examination result record for public symbol number lookup.",
       "type": "object",
       "properties": {
         "examName": { "type": "string", "maxLength": 120 },
@@ -253,73 +69,30 @@
         "email": { "type": "string", "maxLength": 150 },
         "phone": { "type": "string", "maxLength": 40 },
         "subject": { "type": "string", "maxLength": 160 },
-        "message": { "type": "string", "maxLength": 3000 },
-        "read": { "type": "boolean" }
+        "message": { "type": "string", "maxLength": 3000 }
       },
       "required": ["senderName", "subject", "message"]
-    },
-    "PublicEvent": {
-      "title": "PublicEvent",
-      "description": "School event or academic calendar entry with BS and AD dates.",
-      "type": "object",
-      "properties": {
-        "titleEn": { "type": "string", "maxLength": 180 },
-        "category": { "type": "string", "maxLength": 60 },
-        "dateAd": { "type": "string", "maxLength": 30 },
-        "dateBs": { "type": "string", "maxLength": 30 },
-        "published": { "type": "boolean" }
-      },
-      "required": ["titleEn", "category", "dateAd", "published"]
-    },
-    "DownloadItem": {
-      "title": "DownloadItem",
-      "description": "School form, syllabus, calendar, or report in Download Center.",
-      "type": "object",
-      "properties": {
-        "title": { "type": "string", "maxLength": 200 },
-        "category": { "type": "string", "maxLength": 80 },
-        "fileUrl": { "type": "string", "maxLength": 1000 },
-        "fileType": { "type": "string", "maxLength": 20 },
-        "published": { "type": "boolean" }
-      },
-      "required": ["title", "category", "fileUrl", "published"]
     }
   },
   "firestore": {
-    "/schoolSettings/{docId}": { "schema": "SchoolSettings", "description": "Global school configuration and theme." },
-    "/users/{userId}": { "schema": "UserProfile", "description": "User accounts and RBAC roles." },
-    "/roles/{roleId}": { "schema": "UserProfile", "description": "Custom roles and module permissions." },
-    "/navigation/{itemId}": { "schema": "NavigationItem", "description": "Public navigation menu items." },
-    "/homepageSections/{sectionId}": { "schema": "HomepageSection", "description": "Homepage builder sections." },
-    "/sliders/{slideId}": { "schema": "Slide", "description": "Hero banner slider items." },
-    "/pages/{pageId}": { "schema": "CmsPage", "description": "CMS pages and About modules." },
-    "/notices/{noticeId}": { "schema": "Notice", "description": "School notices and ticker alerts." },
-    "/academicSessions/{sessionId}": { "schema": "SchoolSettings", "description": "Academic sessions." },
-    "/classes/{classId}": { "schema": "SchoolSettings", "description": "Grades and sections." },
-    "/subjects/{subjectId}": { "schema": "SchoolSettings", "description": "Academic subjects." },
-    "/students/{studentId}": { "schema": "Student", "description": "Protected student records." },
-    "/teachers/{teacherId}": { "schema": "Teacher", "description": "Teacher directory records." },
-    "/staff/{staffId}": { "schema": "Teacher", "description": "Non-teaching staff records." },
-    "/smc/{memberId}": { "schema": "Teacher", "description": "School Management Committee members." },
-    "/attendance/{recordId}": { "schema": "SchoolSettings", "description": "Daily student and teacher attendance." },
-    "/examinations/{examId}": { "schema": "SchoolSettings", "description": "Examination configurations." },
-    "/marks/{markId}": { "schema": "SchoolSettings", "description": "Protected student mark sheets." },
+    "/schoolSettings/{docId}": { "schema": "SchoolSettings", "description": "Public school identity and theme." },
+    "/navigation/{itemId}": { "schema": "SchoolSettings", "description": "Public navigation menu items." },
+    "/homepageSections/{sectionId}": { "schema": "SchoolSettings", "description": "Public homepage sections." },
+    "/sliders/{slideId}": { "schema": "SchoolSettings", "description": "Published hero banner slides." },
+    "/programs/{programId}": { "schema": "SchoolSettings", "description": "Academic programs and faculties." },
+    "/pages/{pageId}": { "schema": "SchoolSettings", "description": "Published institutional pages." },
+    "/notices/{noticeId}": { "schema": "Notice", "description": "Published school notices." },
+    "/events/{eventId}": { "schema": "SchoolSettings", "description": "Published school events." },
+    "/galleryAlbums/{albumId}": { "schema": "SchoolSettings", "description": "Published gallery albums." },
+    "/media/{mediaId}": { "schema": "SchoolSettings", "description": "Published gallery media items." },
+    "/downloads/{downloadId}": { "schema": "SchoolSettings", "description": "Published downloadable documents." },
+    "/smc/{memberId}": { "schema": "SchoolSettings", "description": "Public School Management Committee members." },
+    "/teachers/{teacherId}": { "schema": "SchoolSettings", "description": "Public teacher directory." },
+    "/staff/{staffId}": { "schema": "SchoolSettings", "description": "Public staff directory." },
+    "/scholarships/{scholarshipId}": { "schema": "SchoolSettings", "description": "Public scholarships." },
     "/results/{resultId}": { "schema": "PublishedResult", "description": "Publicly searchable published results." },
-    "/admissions/{applicationId}": { "schema": "AdmissionApplication", "description": "Online admission applications." },
-    "/feeCategories/{catId}": { "schema": "SchoolSettings", "description": "Fee structure categories (NPR)." },
-    "/feeRecords/{recordId}": { "schema": "SchoolSettings", "description": "Student fee ledgers." },
-    "/payments/{paymentId}": { "schema": "SchoolSettings", "description": "Manual payment records and receipts." },
-    "/scholarships/{scholarshipId}": { "schema": "SchoolSettings", "description": "Scholarship programs and awards." },
-    "/events/{eventId}": { "schema": "PublicEvent", "description": "Academic calendar and school events." },
-    "/galleryAlbums/{albumId}": { "schema": "SchoolSettings", "description": "Gallery albums." },
-    "/media/{mediaId}": { "schema": "SchoolSettings", "description": "Media library metadata." },
-    "/downloads/{downloadId}": { "schema": "DownloadItem", "description": "Downloadable documents." },
-    "/messages/{messageId}": { "schema": "ContactMessage", "description": "Contact form inquiries." },
-    "/notifications/{notificationId}": { "schema": "SchoolSettings", "description": "In-app notifications." },
-    "/activityLogs/{logId}": { "schema": "SchoolSettings", "description": "Immutable administrative audit logs." },
-    "/programs/{programId}": { "schema": "SchoolSettings", "description": "Verified academic programs." },
-    "/admissionStatus/{applicationNo}": { "schema": "AdmissionApplication", "description": "Public sanitized admission status lookup." },
-    "/portalCodes/{codeHash}": { "schema": "PortalCodeRecord", "description": "Exact SHA-256 hash lookup for active Student and Parent portal access." },
-    "/studentCredentials/{studentDocId}": { "schema": "StudentCredentials", "description": "Admin-only generated login code vault." }
+    "/admissions/{applicationId}": { "schema": "AdmissionApplication", "description": "Public admission submissions." },
+    "/admissionStatus/{applicationNo}": { "schema": "AdmissionApplication", "description": "Public admission status lookup." },
+    "/messages/{messageId}": { "schema": "ContactMessage", "description": "Public contact inquiries." }
   }
 }

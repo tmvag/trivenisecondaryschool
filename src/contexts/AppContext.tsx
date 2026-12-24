@@ -1,12 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import {
-  auth,
-  BOOTSTRAP_SUPER_ADMIN_EMAIL,
-  db,
-  testConnection,
-} from '../lib/firebase';
+import { testConnection } from '../lib/firebase';
 import {
   INITIAL_HOMEPAGE_SECTIONS,
   INITIAL_NAVIGATION,
@@ -28,8 +21,6 @@ import {
   Notice,
   SchoolSettings,
   Slide,
-  UserProfile,
-  UserRole,
 } from '../lib/types';
 
 interface ToastMessage {
@@ -39,13 +30,6 @@ interface ToastMessage {
 }
 
 interface AppContextValue {
-  authReady: boolean;
-  user: User | null;
-  profile: UserProfile | null;
-  effectiveRole: UserRole | 'guest';
-  isStaff: boolean;
-  isSuperAdmin: boolean;
-  isSchoolAdmin: boolean;
   firebaseConnected: boolean;
   lang: Language;
   setLang: (lang: Language) => void;
@@ -64,9 +48,6 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [firebaseConnected, setFirebaseConnected] = useState(true);
 
   const [lang, setLangState] = useState<Language>(() => {
@@ -138,95 +119,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshPublicData();
   }, [refreshPublicData]);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (!currentUser) {
-        setProfile(null);
-        setAuthReady(true);
-        return;
-      }
-
-      const isBootstrap =
-        currentUser.emailVerified &&
-        currentUser.email === BOOTSTRAP_SUPER_ADMIN_EMAIL;
-
-      try {
-        const userRef = doc(db, 'users', currentUser.uid);
-        const snap = await getDoc(userRef);
-        if (snap.exists()) {
-          const data = snap.data() as UserProfile;
-          if (isBootstrap && data.role !== 'super_admin') {
-            const promoted: UserProfile = {
-              ...data,
-              role: 'super_admin',
-              active: true,
-              updatedAt: new Date().toISOString(),
-            };
-            await setDoc(userRef, promoted, { merge: true });
-            setProfile(promoted);
-          } else {
-            setProfile({ ...data, uid: currentUser.uid });
-          }
-        } else {
-          const newProfile: UserProfile = {
-            uid: currentUser.uid,
-            email: currentUser.email || '',
-            displayName: currentUser.displayName || currentUser.email || 'User',
-            photoUrl: currentUser.photoURL || '',
-            role: isBootstrap ? 'super_admin' : 'student',
-            active: true,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-          try {
-            await setDoc(userRef, newProfile);
-          } catch (err) {
-            console.warn('Could not auto-create user profile doc:', err);
-          }
-          setProfile(newProfile);
-        }
-      } catch (err) {
-        console.warn('Error loading user profile:', err);
-        setProfile({
-          uid: currentUser.uid,
-          email: currentUser.email || '',
-          displayName: currentUser.displayName || 'User',
-          role: isBootstrap ? 'super_admin' : 'student',
-          active: true,
-        });
-      } finally {
-        setAuthReady(true);
-      }
-    });
-    return unsub;
-  }, []);
-
-  const isAuthorizedAdmin =
-    !!user &&
-    user.emailVerified &&
-    user.email === BOOTSTRAP_SUPER_ADMIN_EMAIL;
-
-  const effectiveRole: UserRole | 'guest' = isAuthorizedAdmin
-    ? 'super_admin'
-    : user
-      ? 'student'
-      : 'guest';
-
-  const isStaff = isAuthorizedAdmin;
-  const isSuperAdmin = isAuthorizedAdmin;
-  const isSchoolAdmin = isAuthorizedAdmin;
-
   return (
     <AppContext.Provider
       value={{
-        authReady,
-        user,
-        profile,
-        effectiveRole,
-        isStaff,
-        isSuperAdmin,
-        isSchoolAdmin,
         firebaseConnected,
         lang,
         setLang,

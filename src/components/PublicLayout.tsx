@@ -3,20 +3,17 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Bell,
   Globe,
-  Lock,
   Mail,
   MapPin,
   Menu,
   Phone,
-  ShieldCheck,
-  User,
   X,
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { BrandEmblem } from './BrandEmblem';
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
-  const { settings, navigation, tickerNotices, lang, setLang, t, user, isStaff } = useApp();
+  const { settings, navigation, tickerNotices, lang, setLang, t } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -59,21 +56,6 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <Globe className="w-3.5 h-3.5" />
               {lang === 'en' ? 'नेपाली' : 'English'}
             </button>
-            <span className="text-emerald-700" aria-hidden="true">|</span>
-            <Link
-              to="/portal/student"
-              className="hidden sm:inline-flex items-center gap-1 text-emerald-50 hover:text-[#EAB308] transition-colors whitespace-nowrap shrink-0"
-            >
-              <User className="w-3.5 h-3.5" />
-              {t('Portals', 'पोर्टल')}
-            </Link>
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1 text-[#FDE047] hover:text-white transition-colors font-medium whitespace-nowrap shrink-0"
-            >
-              {isStaff ? <ShieldCheck className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-              {user && isStaff ? t('Dashboard', 'ड्यासबोर्ड') : t('Admin', 'प्रशासन')}
-            </Link>
           </div>
         </div>
       </div>
@@ -164,22 +146,6 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
                   {t(item.labelEn, item.labelNe)}
                 </Link>
               ))}
-              <div className="pt-2 border-t border-emerald-800 flex gap-2">
-                <Link
-                  to="/portal/student"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center py-2.5 rounded-md bg-emerald-900 text-xs font-medium text-white"
-                >
-                  {t('Student Portal', 'विद्यार्थी पोर्टल')}
-                </Link>
-                <Link
-                  to="/portal/parent"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 text-center py-2.5 rounded-md bg-emerald-900 text-xs font-medium text-white"
-                >
-                  {t('Parent Portal', 'अभिभावक पोर्टल')}
-                </Link>
-              </div>
             </div>
           )}
         </nav>
@@ -252,7 +218,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">
-              {t('Academic Programs & Portals', 'शैक्षिक कार्यक्रम र पोर्टल')}
+              {t('Academic Programs', 'शैक्षिक कार्यक्रम')}
             </h3>
             <ul className="space-y-2 text-sm">
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('Nursery to Grade 10', 'नर्सरी देखि कक्षा १०')}</Link></li>
@@ -261,8 +227,6 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Humanities', '+२ मानविकी')}</Link></li>
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Management', '+२ व्यवस्थापन')}</Link></li>
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Education', '+२ शिक्षाशास्त्र')}</Link></li>
-              <li><Link to="/portal/student" className="hover:text-white transition-colors">{t('Student Portal', 'विद्यार्थी पोर्टल')}</Link></li>
-              <li><Link to="/portal/parent" className="hover:text-white transition-colors">{t('Parent Portal', 'अभिभावक पोर्टल')}</Link></li>
             </ul>
           </div>
 
@@ -304,9 +268,6 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-4">
               <Link to="/pages/privacy-policy" className="hover:text-white transition-colors">
                 {t('Privacy Policy', 'गोपनीयता नीति')}
-              </Link>
-              <Link to="/admin" className="hover:text-white transition-colors">
-                {t('Staff Admin', 'कर्मचारी प्रशासन')}
               </Link>
             </div>
           </div>

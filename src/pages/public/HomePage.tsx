@@ -497,7 +497,7 @@ export function HomePage() {
 
               {notices.length === 0 ? (
                 <div className="border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-                  {t('No notices have been published yet. Administrators can publish notices from the Admin Dashboard.', 'हालसम्म कुनै सूचना प्रकाशित भएको छैन।')}
+                  {t('No notices have been published yet.', 'हालसम्म कुनै सूचना प्रकाशित भएको छैन।')}
                 </div>
               ) : (
                 <div className="divide-y divide-slate-200 border-y border-slate-200">
@@ -556,7 +556,7 @@ export function HomePage() {
               </div>
               {events.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-                  {t('No upcoming events published yet. Add events in the Admin Dashboard.', 'हालसम्म कुनै आगामी कार्यक्रम प्रकाशित छैन।')}
+                  {t('No upcoming events published yet.', 'हालसम्म कुनै आगामी कार्यक्रम प्रकाशित छैन।')}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -627,7 +627,7 @@ export function HomePage() {
                       className="card-lift rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-8 text-center hover:border-[#14532D] transition-colors"
                     >
                       <p className="text-sm font-semibold text-slate-800">{t('More Albums & Videos', 'थप फोटो र भिडियो')}</p>
-                      <p className="text-xs text-slate-500 mt-1">{t('Upload new photos via Admin Media Library', 'प्रशासन प्यानलबाट अपलोड गर्नुहोस्')}</p>
+                      <p className="text-xs text-slate-500 mt-1">{t('More campus moments coming soon', 'नयाँ तस्बिरहरू चाँडै उपलब्ध हुनेछन्')}</p>
                     </Link>
                   </>
                 )}
@@ -657,7 +657,7 @@ export function HomePage() {
               </div>
               {downloads.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
-                  {t('No documents uploaded yet. Forms, syllabi, and routines can be uploaded from Admin → Downloads.', 'हालसम्म कुनै कागजात अपलोड भएको छैन।')}
+                  {t('No documents uploaded yet.', 'हालसम्म कुनै कागजात अपलोड भएको छैन।')}
                 </div>
               ) : (
                 <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">

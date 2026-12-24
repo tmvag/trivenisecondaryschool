@@ -29,7 +29,7 @@ export function EventsPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
           <Calendar className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-sm text-slate-600">
-            {t('No events have been scheduled yet. Administrators can publish events in Admin → Events & Calendar.', 'हालसम्म कुनै कार्यक्रम प्रकाशित भएको छैन।')}
+            {t('No events have been scheduled yet.', 'हालसम्म कुनै कार्यक्रम प्रकाशित भएको छैन।')}
           </p>
         </div>
       ) : (

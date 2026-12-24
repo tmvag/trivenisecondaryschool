@@ -126,7 +126,7 @@ export function AcademicsPage() {
         {syllabus.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
             <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-            {t('No routines or syllabi have been uploaded yet. Administrators can publish them under Admin → Downloads.', 'हालसम्म कुनै पाठ्यक्रम वा तालिका अपलोड भएको छैन।')}
+            {t('No routines or syllabi have been uploaded yet.', 'हालसम्म कुनै पाठ्यक्रम वा तालिका अपलोड भएको छैन।')}
           </div>
         ) : (
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">

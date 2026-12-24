@@ -59,7 +59,7 @@ export function TeachersPage() {
           <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
             <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
             <p className="text-sm text-slate-600">
-              {t('No teacher profiles have been published yet. Administrators can add faculty records in Admin → Teacher Management.', 'हालसम्म कुनै शिक्षकको विवरण प्रकाशित गरिएको छैन।')}
+              {t('No teacher profiles have been published yet.', 'हालसम्म कुनै शिक्षकको विवरण प्रकाशित गरिएको छैन।')}
             </p>
           </div>
         ) : (
@@ -99,7 +99,7 @@ export function TeachersPage() {
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center">
           <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
           <p className="text-sm text-slate-600">
-            {t('No staff profiles have been published yet. Administrators can add staff records in Admin → Staff Management.', 'हालसम्म कुनै कर्मचारीको विवरण प्रकाशित गरिएको छैन।')}
+            {t('No staff profiles have been published yet.', 'हालसम्म कुनै कर्मचारीको विवरण प्रकाशित गरिएको छैन।')}
           </p>
         </div>
       ) : (

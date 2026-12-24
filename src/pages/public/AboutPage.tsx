@@ -74,8 +74,8 @@ export function AboutPage() {
             </p>
             <p className="text-sm text-slate-500">
               {t(
-                'School history, vision, mission, objectives, infrastructure, facilities, achievements, and annual reports can be added and edited directly by administrators via Admin → Page Manager or About School.',
-                'विद्यालयको इतिहास, दृष्टिकोण, लक्ष्य, पूर्वाधार तथा वार्षिक प्रतिवेदनहरू प्रशासन प्यानलबाट अद्यावधिक गर्न सकिन्छ।',
+                'School history, vision, mission, objectives, infrastructure, facilities, achievements, and annual reports are published here as they become available.',
+                'विद्यालयको इतिहास, दृष्टिकोण, लक्ष्य, पूर्वाधार तथा वार्षिक प्रतिवेदनहरू क्रमशः प्रकाशित गरिन्छ।',
               )}
             </p>
           </div>
@@ -135,7 +135,7 @@ export function AboutPage() {
           </h2>
           {smc.length === 0 ? (
             <p className="text-sm text-slate-500">
-              {t('Committee members have not been published yet. Administrators can add SMC records in Admin → School Management Committee.', 'विद्यालय व्यवस्थापन समितिका सदस्यहरूको विवरण प्रकाशित गरिएको छैन।')}
+              {t('Committee members have not been published yet.', 'विद्यालय व्यवस्थापन समितिका सदस्यहरूको विवरण प्रकाशित गरिएको छैन।')}
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -216,7 +216,7 @@ export function DynamicCmsPage() {
                 'Triveni Secondary School protects all student, guardian, and staff records using role-based access control and restricted cloud storage. Only explicitly published notices, directories, and examination results are accessible publicly.',
                 'त्रिवेणी माध्यमिक विद्यालयले विद्यार्थी, अभिभावक र कर्मचारीहरूको गोप्य विवरण सुरक्षित रूपमा संरक्षण गर्दछ।',
               )
-            : t('This page has not been published yet. Administrators can create it in Admin → Page Manager.', 'यो पृष्ठ हालसम्म प्रकाशित भएको छैन।')}
+            : t('This page has not been published yet.', 'यो पृष्ठ हालसम्म प्रकाशित भएको छैन।')}
         </p>
       </div>
     );
