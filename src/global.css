@@ -61,3 +61,45 @@
 .teacher-note{margin:25px 0 0;padding:13px 16px;border-left:3px solid var(--gold);color:var(--muted);background:var(--surface);font-size:11px}
 @media(max-width:1050px){.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.teacher-intro{align-items:flex-start;flex-direction:column;gap:18px}.teacher-count{min-width:0;flex-direction:row;gap:10px;padding:10px 14px}.teacher-count strong{font-size:24px}.teacher-tools{grid-template-columns:1fr}.teacher-grid{grid-template-columns:1fr}.teacher-card{grid-template-columns:100px minmax(0,1fr)}.teacher-card__profile{min-height:160px}.teacher-card__body{padding:13px 12px}}
+
+/* Refined teacher directory cards: solid surfaces, depth and tactile hover states */
+.teacher-featured{margin:8px 0 48px}
+.teacher-featured__heading{display:flex;align-items:center;gap:13px;margin:0 0 15px}
+.teacher-featured__heading>span{display:grid;width:39px;height:39px;place-items:center;border-radius:10px;background:#e1eee4;color:#174f31;font-size:13px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 12px rgba(18,53,31,.08)}
+.teacher-featured__heading .eyebrow{margin:0 0 3px;color:#60816a;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.teacher-featured__heading h2,.teacher-directory__heading h2{margin:0;color:#183b27;font-size:clamp(22px,3vw,30px);letter-spacing:-.7px}
+.teacher-card{position:relative;isolation:isolate;transform:perspective(1100px) translateZ(0);border:1px solid #d5e2d7;border-radius:15px;background:#edf4ee;box-shadow:0 5px 0 #d7e4d9,0 12px 25px rgba(20,55,32,.10);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+.teacher-card:hover{transform:perspective(1100px) translateY(-8px) rotateX(1deg) rotateY(-1deg);border-color:#a9c5ae;box-shadow:0 8px 0 #c5d9c9,0 22px 36px rgba(20,55,32,.18)}
+.teacher-card__profile{background:#dceade;border-right:1px solid rgba(20,65,37,.08);transition:background .25s}
+.teacher-card:hover .teacher-card__profile{background:#d0e4d4}
+.teacher-card__portrait{width:82px;height:98px;border:4px solid #fff;background:#c5dcc9;box-shadow:0 7px 18px rgba(20,55,32,.18);transition:transform .28s,box-shadow .28s}
+.teacher-card:hover .teacher-card__portrait{transform:translateY(-3px) scale(1.035);box-shadow:0 12px 23px rgba(20,55,32,.23)}
+.teacher-card__profile-link{padding:6px 10px;border-radius:20px;background:#fff;color:#174f31;box-shadow:0 3px 8px rgba(20,55,32,.08)}
+.teacher-card__body{background:#edf4ee;padding:17px 15px}
+.teacher-card__level{background:#d5e8d9;color:#174f31;border:1px solid #c5ddca}
+.teacher-card__body h3{color:#193d28;font-size:15px;letter-spacing:-.2px}
+.teacher-card__designation{color:#286b40;font-size:10px}
+.teacher-card__location,.teacher-card__contacts a{color:#52695a}
+.teacher-card__contacts a{font-size:9.5px}
+.teacher-card__contacts a:hover{color:#174f31}
+.teacher-directory{margin-top:5px}
+.teacher-directory__heading{margin:0 0 19px;padding-bottom:13px;border-bottom:1px solid #dce7de}
+.teacher-directory__heading .eyebrow{display:block;margin:0 0 5px}
+.teacher-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.teacher-card--featured{grid-template-columns:220px minmax(0,1fr);min-height:220px;border:1px solid #174f31;background:#174f31;box-shadow:0 7px 0 #0e3c25,0 17px 35px rgba(15,63,37,.2)}
+.teacher-card--featured:hover{transform:perspective(1100px) translateY(-7px) rotateX(.5deg);border-color:#397b50;box-shadow:0 9px 0 #0e3c25,0 25px 42px rgba(15,63,37,.27)}
+.teacher-card--featured .teacher-card__profile{min-height:220px;background:#205f3a;border-right:1px solid rgba(255,255,255,.13)}
+.teacher-card--featured .teacher-card__portrait{width:124px;height:145px;border-radius:48% 48% 17px 17px;background:#d9e9dc}
+.teacher-card--featured .teacher-card__profile-link{background:#e9f4eb;color:#174f31}
+.teacher-card--featured .teacher-card__body{display:flex;flex-direction:column;justify-content:center;padding:27px 32px;background:#174f31}
+.teacher-card__featured-label{display:inline-flex;align-self:flex-start;margin-bottom:10px;padding:6px 10px;border:1px solid rgba(255,255,255,.23);border-radius:30px;color:#e5f2e7;background:rgba(255,255,255,.09);font-size:9px;font-weight:900;letter-spacing:1.1px}
+.teacher-card--featured .teacher-card__level{border-color:rgba(255,255,255,.18);color:#e6f4e8;background:rgba(255,255,255,.12)}
+.teacher-card--featured .teacher-card__body h3{margin:12px 0 5px;color:#fff;font-size:clamp(23px,3vw,32px)}
+.teacher-card--featured .teacher-card__designation{color:#c5e6cb;font-size:13px}
+.teacher-card--featured .teacher-card__location,.teacher-card--featured .teacher-card__contacts a{color:#d8e8dc;font-size:11px}
+.teacher-card--featured .teacher-card__contacts a span{color:#a8d7b2}
+.teacher-card--featured .teacher-card__contacts a:hover{color:#fff}
+@media(max-width:1050px){.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.teacher-card--featured{grid-template-columns:155px minmax(0,1fr)}.teacher-card--featured .teacher-card__profile{min-height:205px}.teacher-card--featured .teacher-card__portrait{width:105px;height:125px}.teacher-card--featured .teacher-card__body{padding:20px}.teacher-grid{gap:15px}}
+@media(max-width:560px){.teacher-card--featured{grid-template-columns:112px minmax(0,1fr);min-height:190px}.teacher-card--featured .teacher-card__profile{min-height:190px;padding:8px 4px}.teacher-card--featured .teacher-card__portrait{width:83px;height:105px}.teacher-card--featured .teacher-card__body{padding:15px 13px}.teacher-card--featured .teacher-card__body h3{font-size:20px}.teacher-card--featured .teacher-card__contacts a{font-size:9px}.teacher-grid{grid-template-columns:1fr}.teacher-card{grid-template-columns:112px minmax(0,1fr)}.teacher-card__profile{min-height:170px}.teacher-card__body{padding:14px 13px}}
+@media(prefers-reduced-motion:reduce){.teacher-card,.teacher-card__portrait,.teacher-card__profile{transition:none!important}.teacher-card:hover,.teacher-card:hover .teacher-card__portrait{transform:none!important}}
