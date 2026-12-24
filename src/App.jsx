@@ -5,6 +5,7 @@ import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Programs from "./pages/Programs.jsx";
 import Principal from "./pages/Principal.jsx";
+import Teachers from "./pages/Teachers.jsx";
 import Notices from "./pages/Notices.jsx";
 import Gallery from "./pages/Gallery.jsx";
 import Admissions from "./pages/Admissions.jsx";
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/programs" element={<Programs />} />
           <Route path="/principal" element={<Principal />} />
+          <Route path="/teachers" element={<Teachers />} />
           <Route path="/notices" element={<Notices />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/admissions" element={<Admissions />} />
