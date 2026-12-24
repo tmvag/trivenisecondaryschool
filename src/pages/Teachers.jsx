@@ -47,6 +47,7 @@ export default function Teachers() {
                   <div className="teacher-card__body">
                     <span className="teacher-card__level">{teacher.level}</span>
                     <h3>{teacher.name}</h3>
+                    <p className="teacher-card__designation">{teacher.designation}</p>
                     <p className="teacher-card__location"><span aria-hidden="true">⌖</span>{teacher.location}</p>
                     <div className="teacher-card__contacts">
                       {teacher.phone && <a href={`tel:${teacher.phone.replace(/[^\d+,]/g, "")}`}><span aria-hidden="true">☎</span>{teacher.phone}</a>}
