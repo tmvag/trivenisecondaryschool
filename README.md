@@ -1,40 +1,28 @@
 # Triveni Secondary School Website
 
-A simple static multi-page website for Triveni Secondary School, built with HTML, CSS, JavaScript and Vite. It does not require Firebase or a database.
+React + Vite website for Triveni Secondary School.
 
-## Pages
+## Page structure
+All website pages are individual React JSX files inside `src/pages/`:
 
-Each page is a separate HTML file and contains its own CSS inside a `<style>` block:
+- `src/pages/Home.jsx`
+- `src/pages/About.jsx`
+- `src/pages/Programs.jsx`
+- `src/pages/Principal.jsx`
+- `src/pages/Notices.jsx`
+- `src/pages/Gallery.jsx`
+- `src/pages/Admissions.jsx`
+- `src/pages/Contact.jsx`
 
-- `index.html` — Home
-- `about.html` — About
-- `programs.html` — Academic Programs
-- `principal.html` — Principal
-- `notices.html` — Notices
-- `gallery.html` — Gallery
-- `admissions.html` — Admissions
-- `contact.html` — Contact
-
-The navigation links open separate pages rather than jumping to sections on one long page.
-
-## Edit school content
-
-- Edit `src/data.js` to update the school introduction, academic programs, home slider images and notices.
-- Replace or add school photos in `public/images/`. Keep the filenames used by the pages, or update the image paths in the HTML/data file.
-- To change a page's appearance, edit the CSS inside that page's own `<style>` block.
+Each page contains its own page markup and CSS in the same JSX file. Routing and shared page behavior are managed in `src/App.jsx`. School programs, homepage slides and notices are editable in `src/data.js`.
 
 ## Run locally
-
 ```bash
 npm install
 npm run dev
 ```
 
 ## Production build
-
 ```bash
 npm run build
-npm run preview
 ```
-
-Vite is configured to build all eight HTML pages. The `dist/` folder is the deployment output.
