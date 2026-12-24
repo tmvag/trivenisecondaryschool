@@ -36,8 +36,24 @@ export const slides = [
   { image: "/images/library.jpg", eyebrow: "DISCOVER AND GROW", title: "A Foundation for", highlight: "Lifelong Learning.", description: "Encouraging students to read, explore new ideas and develop confidence for the future." }
 ];
 
-// Publish only verified, official school announcements here.
-export const notices = [];
+// DEMO CONTENT: Replace or remove this sample before publishing real vacancies.
+export const notices = [
+  {
+    id: "demo-plant-science-teacher-vacancy",
+    slug: "demo-plant-science-teacher-vacancy",
+    title: "Teacher Required – Plant Science",
+    description: "Demo vacancy announcement for a Plant Science teacher. Applicants must be M.Sc. Ag. graduates.",
+    category: "Demo Notice",
+    date: "24 December 2026 (Demo)",
+    isoDate: "2026-12-24",
+    article: [
+      "DEMO NOTICE — THIS IS SAMPLE CONTENT, NOT AN OFFICIAL OR ACTIVE VACANCY ANNOUNCEMENT. It is displayed to demonstrate how a recruitment notice will appear on the school website.",
+      "Triveni Secondary School is shown as seeking applications for a Plant Science teaching position. The required academic qualification for this sample notice is a Master of Science in Agriculture (M.Sc. Ag.) degree. Applicants must be M.Sc. Ag. graduates.",
+      "Before this notice is published as an official vacancy, the school must confirm the position, number of vacancies, any additional eligibility requirements, application procedure, required documents, submission deadline, remuneration and official contact details.",
+      "Please do not treat this sample as an invitation to apply. The school should replace this demo text with verified recruitment information before announcing any actual vacancy."
+    ]
+  }
+];
 
 export const galleryImages = [
   { src: "/images/campus.jpg", alt: "Triveni Secondary School campus", title: "School Campus" },
