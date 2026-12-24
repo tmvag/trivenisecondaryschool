@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { navigation, notices, school } from "../data.js";
 
@@ -36,9 +37,14 @@ function Header() {
   );
 }
 
+function noticeTimestamp(notice) {
+  const rawDate = notice.isoDate || notice.date || notice.publishedAt || notice.createdAt || "";
+  const parsed = Date.parse(String(rawDate).replace(/\s*\(Demo\)\s*/i, ""));
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function LatestNotice() {
-  const latestNotice = [...notices]
-    .sort((a, b) => String(b.isoDate || b.date || "").localeCompare(String(a.isoDate || a.date || "")))[0];
+  const latestNotice = [...notices].sort((a, b) => noticeTimestamp(b) - noticeTimestamp(a))[0];
   const [popupOpen, setPopupOpen] = useState(Boolean(latestNotice));
 
   useEffect(() => {
@@ -71,7 +77,7 @@ function LatestNotice() {
         </div>
       </section>
 
-      {popupOpen && (
+      {popupOpen && createPortal((
         <div className="notice-popup-backdrop" role="presentation">
           <section className="notice-popup" role="dialog" aria-modal="true" aria-labelledby="latest-notice-title">
             <div className="notice-popup__topline"><span>TRIVENI SECONDARY SCHOOL</span><button className="notice-popup__close" type="button" onClick={() => setPopupOpen(false)} aria-label="Close notice">×</button></div>
@@ -90,7 +96,7 @@ function LatestNotice() {
             <div className="notice-popup__footer">Please check this section regularly for school updates.</div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </>
   );
 }
