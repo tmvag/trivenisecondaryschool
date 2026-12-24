@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /admin/
-Disallow: /portal
-Disallow: /portal/
 
-Sitemap: /sitemap.xml
+Sitemap: https://mytrivenischool.vercel.app/sitemap.xml
