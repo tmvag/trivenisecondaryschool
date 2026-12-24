@@ -3,6 +3,12 @@
   <url><loc>https://mytrivenischool.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/about</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/programs</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/plant-science</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/pure-science</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/management</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/humanities</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/education</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://mytrivenischool.vercel.app/faculties/general-education</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/principal</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/teachers</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://mytrivenischool.vercel.app/notices</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
