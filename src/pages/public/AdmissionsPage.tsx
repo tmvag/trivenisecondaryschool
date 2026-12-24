@@ -3,6 +3,7 @@ import { CheckCircle2, Search, Upload } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { adToBs, todayAd } from '../../lib/bsCalendar';
 import { generateId, getDocument, saveDocument, uploadSchoolFile } from '../../lib/db';
+import { FACULTY_OPTIONS } from '../../lib/defaults';
 import { AdmissionApplication } from '../../lib/types';
 
 const GRADES = [
@@ -13,7 +14,7 @@ const GRADES = [
 ];
 
 export function AdmissionsPage() {
-  const { settings, programs, t, notify } = useApp();
+  const { settings, t, notify } = useApp();
   const [tab, setTab] = useState<'apply' | 'track'>('apply');
   const [submitting, setSubmitting] = useState(false);
   const [submittedAppNo, setSubmittedAppNo] = useState<string | null>(null);
@@ -39,7 +40,11 @@ export function AdmissionsPage() {
   const [trackResult, setTrackResult] = useState<Pick<AdmissionApplication, 'applicationNo' | 'applicantName' | 'applyingGrade' | 'stream' | 'status' | 'remarks'> | null>(null);
   const [trackSearched, setTrackSearched] = useState(false);
 
-  const isPlusTwo = form.applyingGrade === 'Grade 11' || form.applyingGrade === 'Grade 12';
+  const availableFaculties = FACULTY_OPTIONS.filter((f) =>
+    f.allowedClasses.includes(form.applyingGrade),
+  );
+  const isFacultyEligible = ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'].includes(form.applyingGrade);
+  const isPlusTwo = isFacultyEligible;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -261,10 +266,10 @@ export function AdmissionsPage() {
             </div>
             {isPlusTwo && (
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">{t('Academic Stream', 'संकाय')} *</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">{t('Faculty / Academic Stream', 'संकाय')} *</label>
                 <select value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })} className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm">
-                  {programs.filter((p) => p.stream).map((p) => (
-                    <option key={p.id} value={p.stream}>{p.nameEn}</option>
+                  {availableFaculties.map((f) => (
+                    <option key={f.id} value={f.name}>{f.name} ({f.nameNe})</option>
                   ))}
                 </select>
               </div>

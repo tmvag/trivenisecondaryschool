@@ -40,9 +40,9 @@ export function AcademicsPage() {
         </p>
       </div>
 
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {programs.map((prog, i) => (
-          <div key={prog.id} className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+          <div key={prog.id} className="card-3d bg-white border border-slate-200 rounded-xl p-6 sm:p-7 flex flex-col justify-between">
             <div>
               <p className="text-xs font-mono text-[#14532D] tabular-nums mb-1">0{i + 1}. {prog.level}</p>
               <h2 className="font-display text-2xl font-semibold text-slate-900">{t(prog.nameEn, prog.nameNe)}</h2>

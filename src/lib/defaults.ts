@@ -78,6 +78,59 @@ export const INITIAL_NAVIGATION: NavigationItem[] = [
   { id: 'contact', labelEn: 'Contact Us', labelNe: 'सम्पर्क', path: '/contact', order: 11, visible: true },
 ];
 
+export interface FacultyOption {
+  id: string;
+  name: string;
+  nameNe: string;
+  allowedClasses: string[];
+  description: string;
+}
+
+export const FACULTY_OPTIONS: FacultyOption[] = [
+  {
+    id: 'general',
+    name: 'General (School Level)',
+    nameNe: 'साधारण (विद्यालय तह)',
+    allowedClasses: ['Nursery', 'LKG', 'UKG', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10'],
+    description: 'Early childhood, basic, and secondary education through SEE.',
+  },
+  {
+    id: 'plant-science',
+    name: 'Plant Science',
+    nameNe: 'बाली विज्ञान (Plant Science)',
+    allowedClasses: ['Grade 9', 'Grade 10', 'Grade 11', 'Grade 12'],
+    description: 'Applied agricultural and plant science education for Classes 9, 10, 11, and 12.',
+  },
+  {
+    id: 'pure-science',
+    name: 'Pure Science',
+    nameNe: 'विज्ञान संकाय (Pure Science)',
+    allowedClasses: ['Grade 11', 'Grade 12'],
+    description: 'NEB-affiliated Grades 11 and 12 Pure Science stream (Physics, Chemistry, Biology, Mathematics).',
+  },
+  {
+    id: 'humanities',
+    name: 'Humanities',
+    nameNe: '+२ मानविकी',
+    allowedClasses: ['Grade 11', 'Grade 12'],
+    description: 'NEB-affiliated Grades 11 and 12 Humanities stream.',
+  },
+  {
+    id: 'management',
+    name: 'Management',
+    nameNe: '+२ व्यवस्थापन',
+    allowedClasses: ['Grade 11', 'Grade 12'],
+    description: 'NEB-affiliated Grades 11 and 12 Management stream.',
+  },
+  {
+    id: 'education',
+    name: 'Education',
+    nameNe: '+२ शिक्षाशास्त्र',
+    allowedClasses: ['Grade 11', 'Grade 12'],
+    description: 'NEB-affiliated Grades 11 and 12 Education stream.',
+  },
+];
+
 export const INITIAL_PROGRAMS: AcademicProgram[] = [
   {
     id: 'nursery-g10',
@@ -93,6 +146,34 @@ export const INITIAL_PROGRAMS: AcademicProgram[] = [
     active: true,
   },
   {
+    id: 'plant-science',
+    nameEn: 'Plant Science',
+    nameNe: 'बाली विज्ञान (Plant Science)',
+    level: 'Technical & Secondary (Classes 9–12)',
+    stream: 'Plant Science',
+    affiliation: 'National Curriculum / NEB Technical Stream',
+    descriptionEn:
+      'Hands-on Plant Science faculty for Classes 9, 10, 11, and 12 combining agronomy, horticulture, soil science, and practical field studies.',
+    descriptionNe:
+      'कक्षा ९, १०, ११ र १२ का विद्यार्थीहरूका लागि प्रयोगात्मक बाली विज्ञान, बागवानी र कृषि शिक्षा कार्यक्रम।',
+    order: 2,
+    active: true,
+  },
+  {
+    id: 'pure-science',
+    nameEn: 'Pure Science',
+    nameNe: 'विज्ञान संकाय (Pure Science)',
+    level: 'Higher Secondary (Classes 11–12)',
+    stream: 'Pure Science',
+    affiliation: 'National Examinations Board (NEB), Nepal',
+    descriptionEn:
+      'NEB-affiliated Pure Science faculty for Classes 11 and 12 focusing on Physics, Chemistry, Biology, Mathematics, and laboratory inquiry.',
+    descriptionNe:
+      'राष्ट्रिय परीक्षा बोर्ड (NEB) बाट मान्यता प्राप्त कक्षा ११ र १२ को शुद्ध विज्ञान (भौतिक, रसायन, जीव विज्ञान र गणित) संकाय।',
+    order: 3,
+    active: true,
+  },
+  {
     id: 'plus2-humanities',
     nameEn: '+2 Humanities',
     nameNe: '+२ मानविकी',
@@ -103,7 +184,7 @@ export const INITIAL_PROGRAMS: AcademicProgram[] = [
       'NEB-affiliated Grades 11 and 12 Humanities stream designed to build strong analytical, social science, language, and civic understanding.',
     descriptionNe:
       'राष्ट्रिय परीक्षा बोर्ड (NEB) बाट मान्यता प्राप्त कक्षा ११ र १२ को मानविकी संकाय।',
-    order: 2,
+    order: 4,
     active: true,
   },
   {
@@ -117,7 +198,7 @@ export const INITIAL_PROGRAMS: AcademicProgram[] = [
       'NEB-affiliated Grades 11 and 12 Management stream covering core accounting, business studies, economics, and organizational principles.',
     descriptionNe:
       'राष्ट्रिय परीक्षा बोर्ड (NEB) बाट मान्यता प्राप्त कक्षा ११ र १२ को व्यवस्थापन संकाय।',
-    order: 3,
+    order: 5,
     active: true,
   },
   {
@@ -131,7 +212,7 @@ export const INITIAL_PROGRAMS: AcademicProgram[] = [
       'NEB-affiliated Grades 11 and 12 Education stream preparing future educators with foundations in pedagogy, child development, and subject instruction.',
     descriptionNe:
       'राष्ट्रिय परीक्षा बोर्ड (NEB) बाट मान्यता प्राप्त कक्षा ११ र १२ को शिक्षाशास्त्र संकाय।',
-    order: 4,
+    order: 6,
     active: true,
   },
 ];

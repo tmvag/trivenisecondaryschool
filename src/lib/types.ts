@@ -229,6 +229,17 @@ export interface Subject {
   creditHour?: number;
 }
 
+export interface ParentGuardianRecord {
+  id: string;
+  fatherName?: string;
+  motherName?: string;
+  guardianName?: string;
+  contactNumber: string;
+  email?: string;
+  permanentAddress?: string;
+  relationship: string;
+}
+
 export interface Student {
   id: string;
   admissionNo: string;
@@ -241,23 +252,75 @@ export interface Student {
   dobBs?: string;
   photoUrl?: string;
   address?: string;
+  contactNumber?: string;
   municipality?: string;
   ward?: string;
   district?: string;
   province?: string;
+  faculty?: string;
   guardianName: string;
   guardianPhone: string;
   parentEmail?: string;
   emergencyContact?: string;
+  parents?: ParentGuardianRecord[];
   admissionDate?: string;
   session: string;
+  academicYear?: string;
   grade: string;
   section?: string;
   rollNo?: string;
   previousSchool?: string;
   linkedUserId?: string;
+  studentCodeHash?: string;
+  parentCodeHash?: string;
+  studentCodeActive?: boolean;
+  parentCodeActive?: boolean;
+  enrollmentStatus?: 'Enrolled' | 'Active' | 'Transferred' | 'Graduated' | 'Archived';
   status: 'Active' | 'Transferred' | 'Graduated' | 'Archived';
   updatedAt?: string;
+}
+
+export interface StudentCredentials {
+  studentDocId: string;
+  studentId: string;
+  fullName: string;
+  faculty: string;
+  grade: string;
+  studentCode: string;
+  studentCodeHash: string;
+  studentCodeActive: boolean;
+  parentCode: string;
+  parentCodeHash: string;
+  parentCodeActive: boolean;
+  updatedAt: string;
+}
+
+export interface PortalCodeRecord {
+  codeHash: string;
+  role: 'student' | 'parent';
+  active: boolean;
+  studentDocId: string;
+  studentId: string;
+  admissionNo?: string;
+  symbolNo?: string;
+  fullName: string;
+  nameNe?: string;
+  photoUrl?: string;
+  gender: string;
+  dobAd?: string;
+  dobBs?: string;
+  address?: string;
+  contactNumber?: string;
+  faculty: string;
+  grade: string;
+  section?: string;
+  rollNo?: string;
+  academicYear?: string;
+  enrollmentStatus: string;
+  parents?: ParentGuardianRecord[];
+  guardianName?: string;
+  guardianPhone?: string;
+  updatedAt: string;
 }
 
 export interface Teacher {

@@ -58,7 +58,7 @@ export function AdminLoginPage() {
                 <p className="font-semibold">Access Restricted</p>
                 <p className="text-xs mt-1 leading-relaxed">
                   Signed in as <strong>{user.email}</strong> (role: <code className="font-mono">{effectiveRole}</code>).
-                  This account does not have administrative staff permissions. Contact the Super Administrator to assign a staff role.
+                  Only the authorized administrator email (<strong>firestore.bib@gmail.com</strong>) can access the Admin Portal.
                 </p>
               </div>
             </div>

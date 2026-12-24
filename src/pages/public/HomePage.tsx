@@ -24,6 +24,7 @@ import {
   SchoolEvent,
 } from '../../lib/types';
 import { SafeImage } from '../../components/SafeImage';
+import { AnimatedCounter } from '../../components/AnimatedCounter';
 
 export function HomePage() {
   const { settings, homepageSections, slides, programs, t, notify } = useApp();
@@ -161,14 +162,14 @@ export function HomePage() {
                     <div className="mt-7 flex flex-wrap items-center gap-3">
                       <Link
                         to={active?.ctaLink || '/admissions'}
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-[#CA8A04] text-white text-sm font-semibold rounded-lg hover:bg-[#A16207] transition-colors"
+                        className="btn-lift inline-flex items-center gap-2 px-6 py-3 bg-[#CA8A04] text-white text-sm font-semibold rounded-lg hover:bg-[#A16207] transition-colors"
                       >
                         {active?.ctaLabel || t('Explore Admissions', 'भर्ना जानकारी')}
                         <ArrowRight className="w-4 h-4" />
                       </Link>
                       <Link
                         to="/results"
-                        className="inline-flex items-center gap-2 px-6 py-3 bg-white/15 backdrop-blur-sm text-white border border-white/30 text-sm font-semibold rounded-lg hover:bg-white/25 transition-colors"
+                        className="btn-lift glass-dark inline-flex items-center gap-2 px-6 py-3 text-white border border-white/30 text-sm font-semibold rounded-lg hover:bg-white/25 transition-colors"
                       >
                         {t('Check Published Results', 'प्रकाशित नतिजा हेर्नुहोस्')}
                       </Link>
@@ -342,11 +343,11 @@ export function HomePage() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {programs.map((prog, index) => (
                   <div
                     key={prog.id}
-                    className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between hover:border-[#14532D]/50 transition-colors"
+                    className="card-3d bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
                   >
                     <div>
                       <p className="text-xs font-mono text-[#14532D] tabular-nums mb-2">
@@ -463,7 +464,7 @@ export function HomePage() {
                 {stats.map((st) => (
                   <div key={st.label} className="border-t border-emerald-400/35 pt-4">
                     <p className="font-display text-3xl sm:text-4xl font-semibold tabular-nums text-white">
-                      {st.value}
+                      <AnimatedCounter value={st.value} />
                     </p>
                     <p className="text-xs sm:text-sm text-emerald-100/85 mt-1.5">{st.label}</p>
                   </div>
@@ -597,8 +598,8 @@ export function HomePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {gallery.length > 0 ? (
                   gallery.map((m) => (
-                    <div key={m.id} className="rounded-xl overflow-hidden border border-slate-200 bg-white">
-                      <div className="aspect-[4/3]">
+                    <div key={m.id} className="card-3d group rounded-xl overflow-hidden border border-slate-200 bg-white">
+                      <div className="aspect-[4/3] img-zoom">
                         <SafeImage src={m.url} alt={m.title} className="w-full h-full object-cover" fallbackTitle={m.title} />
                       </div>
                       <div className="p-3.5">
@@ -609,21 +610,21 @@ export function HomePage() {
                   ))
                 ) : (
                   <>
-                    <div className="rounded-xl overflow-hidden border border-slate-200 bg-white">
-                      <div className="aspect-[4/3]">
+                    <div className="card-3d group rounded-xl overflow-hidden border border-slate-200 bg-white">
+                      <div className="aspect-[4/3] img-zoom">
                         <SafeImage src={ASSET_CAMPUS} alt="School campus" className="w-full h-full object-cover" />
                       </div>
                       <p className="p-3.5 text-sm font-medium text-slate-900">{t('Campus View', 'विद्यालय परिसर')}</p>
                     </div>
-                    <div className="rounded-xl overflow-hidden border border-slate-200 bg-white">
-                      <div className="aspect-[4/3]">
+                    <div className="card-3d group rounded-xl overflow-hidden border border-slate-200 bg-white">
+                      <div className="aspect-[4/3] img-zoom">
                         <SafeImage src={ASSET_LIBRARY} alt="School library" className="w-full h-full object-cover" />
                       </div>
                       <p className="p-3.5 text-sm font-medium text-slate-900">{t('Reading Room & Library', 'पुस्तकालय कक्ष')}</p>
                     </div>
                     <Link
                       to="/gallery"
-                      className="rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-8 text-center hover:border-[#14532D] transition-colors"
+                      className="card-lift rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-8 text-center hover:border-[#14532D] transition-colors"
                     >
                       <p className="text-sm font-semibold text-slate-800">{t('More Albums & Videos', 'थप फोटो र भिडियो')}</p>
                       <p className="text-xs text-slate-500 mt-1">{t('Upload new photos via Admin Media Library', 'प्रशासन प्यानलबाट अपलोड गर्नुहोस्')}</p>

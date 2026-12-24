@@ -256,6 +256,8 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
             </h3>
             <ul className="space-y-2 text-sm">
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('Nursery to Grade 10', 'नर्सरी देखि कक्षा १०')}</Link></li>
+              <li><Link to="/academics" className="hover:text-white transition-colors">{t('Plant Science (Classes 9–12)', 'बाली विज्ञान (कक्षा ९–१२)')}</Link></li>
+              <li><Link to="/academics" className="hover:text-white transition-colors">{t('Pure Science (Classes 11–12)', 'विज्ञान संकाय (कक्षा ११–१२)')}</Link></li>
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Humanities', '+२ मानविकी')}</Link></li>
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Management', '+२ व्यवस्थापन')}</Link></li>
               <li><Link to="/academics" className="hover:text-white transition-colors">{t('+2 Education', '+२ शिक्षाशास्त्र')}</Link></li>

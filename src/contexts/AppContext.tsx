@@ -63,17 +63,6 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const STAFF_ROLES: UserRole[] = [
-  'super_admin',
-  'principal',
-  'school_admin',
-  'teacher',
-  'accountant',
-  'exam_controller',
-  'content_editor',
-  'dept_head',
-];
-
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -213,20 +202,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return unsub;
   }, []);
 
-  const effectiveRole: UserRole | 'guest' = user
-    ? user.emailVerified && user.email === BOOTSTRAP_SUPER_ADMIN_EMAIL
-      ? 'super_admin'
-      : profile?.active
-        ? profile.role
-        : 'guest'
-    : 'guest';
+  const isAuthorizedAdmin =
+    !!user &&
+    user.emailVerified &&
+    user.email === BOOTSTRAP_SUPER_ADMIN_EMAIL;
 
-  const isStaff = STAFF_ROLES.includes(effectiveRole as UserRole);
-  const isSuperAdmin = effectiveRole === 'super_admin';
-  const isSchoolAdmin =
-    effectiveRole === 'super_admin' ||
-    effectiveRole === 'principal' ||
-    effectiveRole === 'school_admin';
+  const effectiveRole: UserRole | 'guest' = isAuthorizedAdmin
+    ? 'super_admin'
+    : user
+      ? 'student'
+      : 'guest';
+
+  const isStaff = isAuthorizedAdmin;
+  const isSuperAdmin = isAuthorizedAdmin;
+  const isSchoolAdmin = isAuthorizedAdmin;
 
   return (
     <AppContext.Provider

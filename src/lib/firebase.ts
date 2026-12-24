@@ -92,4 +92,4 @@ export async function signOutUser() {
   return firebaseSignOut(auth);
 }
 
-export const BOOTSTRAP_SUPER_ADMIN_EMAIL = 'filestore.bib@gmail.com';
+export const BOOTSTRAP_SUPER_ADMIN_EMAIL = 'firestore.bib@gmail.com';

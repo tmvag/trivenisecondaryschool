@@ -1,5 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { Download, Printer, Trash2, Upload } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  KeyRound,
+  Plus,
+  Power,
+  Printer,
+  RefreshCw,
+  Search,
+  Trash2,
+  Upload,
+  UserPlus,
+  X,
+} from 'lucide-react';
+import { SafeImage } from '../../../components/SafeImage';
 import { useApp } from '../../../contexts/AppContext';
 import { adToBs, todayAd } from '../../../lib/bsCalendar';
 import {
@@ -10,14 +25,24 @@ import {
   parseExcelOrCsv,
   removeDocument,
   saveDocument,
+  uploadSchoolFile,
 } from '../../../lib/db';
+import { FACULTY_OPTIONS } from '../../../lib/defaults';
+import {
+  deleteStudentAndCodes,
+  provisionOrSyncStudentCodes,
+  regenerateSingleCode,
+  togglePortalCodeActive,
+} from '../../../lib/portalAuth';
 import {
   AcademicProgram,
   AcademicSession,
   AttendanceRecord,
   ClassRoom,
+  ParentGuardianRecord,
   StaffMember,
   Student,
+  StudentCredentials,
   Subject,
   Teacher,
 } from '../../../lib/types';
@@ -174,29 +199,308 @@ export function SubjectManagerModule() {
   );
 }
 
+const ALL_CLASSES = [
+  'Nursery', 'LKG', 'UKG',
+  'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8',
+  'Grade 9', 'Grade 10', 'Grade 11', 'Grade 12',
+];
+
+function emptyParentRecord(): ParentGuardianRecord {
+  return {
+    id: generateId('par'),
+    fatherName: '',
+    motherName: '',
+    guardianName: '',
+    contactNumber: '',
+    email: '',
+    permanentAddress: '',
+    relationship: 'Parent',
+  };
+}
+
+function emptyStudentForm(): Student {
+  return {
+    id: '',
+    admissionNo: '',
+    studentId: '',
+    symbolNo: '',
+    fullName: '',
+    nameNe: '',
+    gender: 'Male',
+    dobAd: '',
+    dobBs: '',
+    photoUrl: '',
+    address: '',
+    contactNumber: '',
+    faculty: 'General (School Level)',
+    grade: 'Grade 10',
+    section: 'A',
+    rollNo: '',
+    session: '2082 BS',
+    academicYear: '2082 BS',
+    guardianName: '',
+    guardianPhone: '',
+    parentEmail: '',
+    parents: [emptyParentRecord()],
+    enrollmentStatus: 'Active',
+    status: 'Active',
+  };
+}
+
 export function StudentManagerModule() {
   const { settings, notify } = useApp();
   const [students, setStudents] = useState<Student[]>([]);
+  const [credsMap, setCredsMap] = useState<Record<string, StudentCredentials>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
+  const [facultyFilter, setFacultyFilter] = useState('All');
+  const [classFilter, setClassFilter] = useState('All');
+  const [copiedKey, setCopiedKey] = useState('');
   const [printStudent, setPrintStudent] = useState<Student | null>(null);
-  const [form, setForm] = useState<Student>({
-    id: '', admissionNo: '', studentId: '', symbolNo: '', fullName: '', nameNe: '', gender: 'Male',
-    dobAd: '', dobBs: '', grade: 'Grade 10', section: 'A', rollNo: '', session: '2082 BS',
-    guardianName: '', guardianPhone: '', parentEmail: '', status: 'Active',
-  });
+  const [form, setForm] = useState<Student>(emptyStudentForm());
 
-  const load = () => listCollection<Student>('students', [], 150).then(setStudents).catch(() => {});
-  useEffect(() => { load(); }, []);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const [stuList, credList] = await Promise.all([
+        listCollection<Student>('students', [], 250),
+        listCollection<StudentCredentials & { id?: string }>('studentCredentials', [], 250).catch(() => []),
+      ]);
+      setStudents(stuList);
+      const map: Record<string, StudentCredentials> = {};
+      for (const c of credList) {
+        const key = c.studentDocId || c.id || '';
+        if (key) map[key] = { ...c, studentDocId: key };
+      }
+      setCredsMap(map);
+    } catch {
+      notify('Could not load student records.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const selectedFacultyObj = useMemo(
+    () => FACULTY_OPTIONS.find((f) => f.name === form.faculty) || FACULTY_OPTIONS[0],
+    [form.faculty],
+  );
+
+  const handleFacultyChange = (nextFaculty: string) => {
+    const fObj = FACULTY_OPTIONS.find((f) => f.name === nextFaculty);
+    const allowed = fObj?.allowedClasses || ALL_CLASSES;
+    const nextGrade = allowed.includes(form.grade) ? form.grade : allowed[0];
+    setForm((prev) => ({ ...prev, faculty: nextFaculty, grade: nextGrade }));
+  };
+
+  const handlePhotoUpload = async (file: File) => {
+    setUploadingPhoto(true);
+    try {
+      const uploaded = await uploadSchoolFile(file, 'private/students');
+      setForm((prev) => ({ ...prev, photoUrl: uploaded.url }));
+      notify('Student photo uploaded.', 'success');
+    } catch {
+      notify('Photo upload failed. You can also paste an image URL.', 'error');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const updateParentRow = (idx: number, patch: Partial<ParentGuardianRecord>) => {
+    setForm((prev) => {
+      const list = [...(prev.parents && prev.parents.length > 0 ? prev.parents : [emptyParentRecord()])];
+      list[idx] = { ...list[idx], ...patch };
+      return { ...prev, parents: list };
+    });
+  };
+
+  const addParentRow = () => {
+    setForm((prev) => ({
+      ...prev,
+      parents: [...(prev.parents || []), emptyParentRecord()],
+    }));
+  };
+
+  const removeParentRow = (idx: number) => {
+    setForm((prev) => {
+      const next = (prev.parents || []).filter((_, i) => i !== idx);
+      return { ...prev, parents: next.length > 0 ? next : [emptyParentRecord()] };
+    });
+  };
+
+  const copyCode = async (value: string, key: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      notify(`${label} copied to clipboard.`, 'success');
+      setTimeout(() => setCopiedKey(''), 1800);
+    } catch {
+      notify(`Copy failed. Code: ${value}`, 'info');
+    }
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = form.id || generateId('stu');
-    const payload = { ...form, id, dobBs: adToBs(form.dobAd || '') || form.dobBs };
-    await saveDocument('students', id, payload);
-    await logActivity('Students', 'SAVE', `Saved student: ${payload.fullName} (${payload.studentId})`);
-    setForm({ id: '', admissionNo: '', studentId: '', symbolNo: '', fullName: '', nameNe: '', gender: 'Male', dobAd: '', dobBs: '', grade: 'Grade 10', section: 'A', rollNo: '', session: '2082 BS', guardianName: '', guardianPhone: '', parentEmail: '', status: 'Active' });
-    notify('Student record saved securely.', 'success');
-    load();
+    if (!form.fullName.trim()) {
+      notify('Student full name is required.', 'error');
+      return;
+    }
+    setSaving(true);
+    try {
+      const id = form.id || generateId('stu');
+      const generatedStudentId = form.studentId.trim() || `TSS-${new Date().getFullYear()}-${id.slice(-4).toUpperCase()}`;
+      const cleanParents = (form.parents || []).filter(
+        (p) => p.fatherName?.trim() || p.motherName?.trim() || p.guardianName?.trim() || p.contactNumber?.trim(),
+      );
+      const primaryParent = cleanParents[0];
+      const fallbackGuardianName =
+        primaryParent?.guardianName?.trim() ||
+        primaryParent?.fatherName?.trim() ||
+        primaryParent?.motherName?.trim() ||
+        form.guardianName.trim() ||
+        'Parent/Guardian';
+      const fallbackGuardianPhone = primaryParent?.contactNumber?.trim() || form.guardianPhone.trim();
+      const enrollmentStatus = form.enrollmentStatus || form.status || 'Active';
+      const mappedStatus: Student['status'] =
+        enrollmentStatus === 'Enrolled' || enrollmentStatus === 'Active'
+          ? 'Active'
+          : (enrollmentStatus as Student['status']);
+
+      const payload: Student = {
+        ...form,
+        id,
+        studentId: generatedStudentId,
+        faculty: form.faculty || 'General (School Level)',
+        academicYear: form.academicYear || form.session || '2082 BS',
+        session: form.academicYear || form.session || '2082 BS',
+        dobBs: adToBs(form.dobAd || '') || form.dobBs || '',
+        parents: cleanParents,
+        guardianName: fallbackGuardianName,
+        guardianPhone: fallbackGuardianPhone,
+        parentEmail: primaryParent?.email?.trim() || form.parentEmail?.trim() || '',
+        enrollmentStatus,
+        status: mappedStatus,
+      };
+
+      await saveDocument('students', id, payload);
+      const existingCreds = credsMap[id] || null;
+      const syncedCreds = await provisionOrSyncStudentCodes(payload, existingCreds);
+      await logActivity(
+        'Students',
+        form.id ? 'UPDATE' : 'CREATE',
+        `${form.id ? 'Updated' : 'Created'} student ${payload.fullName} (${payload.faculty} · ${payload.grade}) with portal codes.`,
+      );
+
+      setCredsMap((prev) => ({ ...prev, [id]: syncedCreds }));
+      setForm(emptyStudentForm());
+      setShowForm(false);
+      notify(
+        form.id
+          ? 'Student profile and portal access updated.'
+          : `Student registered. Codes generated: ${syncedCreds.studentCode} / ${syncedCreds.parentCode}`,
+        'success',
+      );
+      await load();
+    } catch {
+      notify('Failed to save student record. Verify admin authorization.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleEdit = (s: Student) => {
+    const initialParents: ParentGuardianRecord[] =
+      s.parents && s.parents.length > 0
+        ? s.parents
+        : [
+            {
+              id: generateId('par'),
+              fatherName: '',
+              motherName: '',
+              guardianName: s.guardianName || '',
+              contactNumber: s.guardianPhone || '',
+              email: s.parentEmail || '',
+              permanentAddress: s.address || '',
+              relationship: 'Guardian',
+            },
+          ];
+    setForm({
+      ...emptyStudentForm(),
+      ...s,
+      faculty: s.faculty || 'General (School Level)',
+      academicYear: s.academicYear || s.session || '2082 BS',
+      enrollmentStatus: s.enrollmentStatus || s.status || 'Active',
+      parents: initialParents,
+    });
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRegenerate = async (s: Student, role: 'student' | 'parent') => {
+    const existing = credsMap[s.id];
+    if (!existing) {
+      const synced = await provisionOrSyncStudentCodes(s, null);
+      setCredsMap((prev) => ({ ...prev, [s.id]: synced }));
+      notify(`Generated new ${role} login code.`, 'success');
+      return;
+    }
+    if (!confirm(`Regenerate ${role} login code for ${s.fullName}? The old code will stop working immediately.`)) {
+      return;
+    }
+    try {
+      const updated = await regenerateSingleCode(s, existing, role);
+      setCredsMap((prev) => ({ ...prev, [s.id]: updated }));
+      await logActivity('Students', 'REGENERATE_CODE', `Regenerated ${role} code for ${s.fullName} (${s.studentId}).`);
+      notify(`New ${role} code generated and old code revoked.`, 'success');
+    } catch {
+      notify('Failed to regenerate code.', 'error');
+    }
+  };
+
+  const handleToggleCode = async (s: Student, role: 'student' | 'parent') => {
+    const existing = credsMap[s.id];
+    if (!existing) return;
+    const currentlyActive = role === 'student' ? existing.studentCodeActive : existing.parentCodeActive;
+    try {
+      const updated = await togglePortalCodeActive(s, existing, role, !currentlyActive);
+      setCredsMap((prev) => ({ ...prev, [s.id]: updated }));
+      await logActivity(
+        'Students',
+        currentlyActive ? 'DEACTIVATE_CODE' : 'ACTIVATE_CODE',
+        `${currentlyActive ? 'Deactivated' : 'Activated'} ${role} code for ${s.fullName}.`,
+      );
+      notify(`${role === 'student' ? 'Student' : 'Parent'} code ${!currentlyActive ? 'activated' : 'deactivated'}.`, 'success');
+    } catch {
+      notify('Could not update code status.', 'error');
+    }
+  };
+
+  const handleDelete = async (s: Student) => {
+    if (!confirm(`Permanently delete ${s.fullName} and revoke both login codes?`)) return;
+    try {
+      await deleteStudentAndCodes(s.id, credsMap[s.id] || null);
+      await logActivity('Students', 'DELETE', `Deleted student ${s.fullName} (${s.studentId}) and revoked portal codes.`);
+      notify('Student record and login codes removed.', 'success');
+      await load();
+    } catch {
+      notify('Failed to delete student record.', 'error');
+    }
+  };
+
+  const handleEnsureCodes = async (s: Student) => {
+    try {
+      const synced = await provisionOrSyncStudentCodes(s, credsMap[s.id] || null);
+      setCredsMap((prev) => ({ ...prev, [s.id]: synced }));
+      notify('Unique Student & Parent login codes generated.', 'success');
+    } catch {
+      notify('Failed to generate login codes.', 'error');
+    }
   };
 
   const handleExcelImport = async (file: File) => {
@@ -206,111 +510,496 @@ export function StudentManagerModule() {
       const fullName = String(r.fullName || r.Name || '').trim();
       if (!fullName) continue;
       const id = generateId('stu');
-      await saveDocument('students', id, {
+      const faculty = String(r.faculty || r.Faculty || 'General (School Level)');
+      const studentObj: Student = {
         id,
-        studentId: String(r.studentId || r.ID || `STU-${Date.now().toString().slice(-5)}${count}`),
+        studentId: String(r.studentId || r.ID || `TSS-${Date.now().toString().slice(-5)}${count}`),
         admissionNo: String(r.admissionNo || ''),
         symbolNo: String(r.symbolNo || ''),
         fullName,
         gender: (String(r.gender || 'Male') as Student['gender']),
+        faculty,
         grade: String(r.grade || 'Grade 10'),
         section: String(r.section || 'A'),
-        session: String(r.session || '2082 BS'),
+        rollNo: String(r.rollNo || ''),
+        session: String(r.academicYear || r.session || '2082 BS'),
+        academicYear: String(r.academicYear || r.session || '2082 BS'),
         guardianName: String(r.guardianName || 'Guardian'),
         guardianPhone: String(r.guardianPhone || ''),
+        parents: [
+          {
+            id: generateId('par'),
+            fatherName: String(r.fatherName || ''),
+            motherName: String(r.motherName || ''),
+            guardianName: String(r.guardianName || ''),
+            contactNumber: String(r.guardianPhone || ''),
+            email: String(r.parentEmail || ''),
+            permanentAddress: String(r.address || ''),
+            relationship: 'Parent/Guardian',
+          },
+        ],
+        enrollmentStatus: 'Active',
         status: 'Active',
-      });
+      };
+      await saveDocument('students', id, studentObj);
+      await provisionOrSyncStudentCodes(studentObj, null);
       count++;
     }
-    notify(`Imported ${count} students from Excel/CSV.`, 'success');
+    notify(`Imported ${count} students and generated portal codes.`, 'success');
     load();
   };
 
-  const filtered = students.filter((s) =>
-    `${s.fullName} ${s.studentId} ${s.grade} ${s.symbolNo || ''}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return students.filter((s) => {
+      const creds = credsMap[s.id];
+      const matchesFaculty = facultyFilter === 'All' || (s.faculty || 'General (School Level)') === facultyFilter;
+      const matchesClass = classFilter === 'All' || s.grade === classFilter;
+      if (!matchesFaculty || !matchesClass) return false;
+      if (!q) return true;
+      const haystack = [
+        s.fullName,
+        s.nameNe,
+        s.studentId,
+        s.admissionNo,
+        s.symbolNo,
+        s.grade,
+        s.faculty,
+        s.guardianName,
+        creds?.studentCode,
+        creds?.parentCode,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [students, credsMap, search, facultyFilter, classFilter]);
+
+  const activeStudentCodes = Object.values(credsMap).filter((c) => c.studentCodeActive).length;
+  const activeParentCodes = Object.values(credsMap).filter((c) => c.parentCodeActive).length;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
-        <h1 className="font-display text-2xl font-semibold text-slate-900">Student Management System</h1>
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-slate-900">Student &amp; Parent Management</h1>
+          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+            {students.length} students · {activeStudentCodes} active student codes · {activeParentCodes} active parent codes
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2">
-          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">
+          <button
+            type="button"
+            onClick={() => {
+              setForm(emptyStudentForm());
+              setShowForm((v) => !v);
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#14532D] text-white rounded-lg text-xs font-semibold hover:bg-[#166534] btn-lift cursor-pointer"
+          >
+            {showForm ? <X className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+            {showForm ? 'Close Form' : 'Add Student'}
+          </button>
+          <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-50 cursor-pointer">
             <Upload className="w-3.5 h-3.5" />Import Excel/CSV
             <input type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => e.target.files?.[0] && handleExcelImport(e.target.files[0])} />
           </label>
           <button
             type="button"
-            onClick={() => exportRowsToExcel(students as unknown as Record<string, unknown>[], 'triveni_students.xlsx', 'Students')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer"
+            onClick={() =>
+              exportRowsToExcel(
+                students.map((s) => ({
+                  studentId: s.studentId,
+                  admissionNo: s.admissionNo,
+                  fullName: s.fullName,
+                  faculty: s.faculty || 'General (School Level)',
+                  grade: s.grade,
+                  section: s.section || '',
+                  rollNo: s.rollNo || '',
+                  academicYear: s.academicYear || s.session,
+                  status: s.enrollmentStatus || s.status,
+                  guardianName: s.guardianName,
+                  guardianPhone: s.guardianPhone,
+                })),
+                'triveni_students.xlsx',
+                'Students',
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-50 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />Export Excel
           </button>
         </div>
       </div>
 
-      <form onSubmit={save} className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 no-print">
-        <input required placeholder="Student ID" value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
-        <input required placeholder="Full Name" value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-        <input placeholder="Grade (e.g. Grade 10)" value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-        <input placeholder="Symbol No (optional)" value={form.symbolNo} onChange={(e) => setForm({ ...form, symbolNo: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono" />
-        <input required placeholder="Guardian Name" value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-        <input required placeholder="Guardian Phone" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-        <input type="email" placeholder="Parent Portal Email (links child)" value={form.parentEmail} onChange={(e) => setForm({ ...form, parentEmail: e.target.value })} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
-        <button type="submit" className="px-4 py-2 bg-[#14532D] text-white text-xs font-semibold rounded-lg cursor-pointer">{form.id ? 'Update Student' : 'Register Student'}</button>
-      </form>
+      {showForm && (
+        <form onSubmit={save} className="bg-white border border-slate-200 rounded-xl p-6 space-y-6 no-print animate-fade-up">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <h2 className="font-semibold text-slate-900">
+              {form.id ? `Edit Student: ${form.fullName}` : 'Register New Student & Generate Login Codes'}
+            </h2>
+            <span className="text-xs text-slate-500">Unique Student &amp; Parent login codes are created automatically.</span>
+          </div>
 
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search students by name, ID, grade, or symbol number..." className="w-full px-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm no-print" />
+          {/* Student Identity & Academic Info */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Full Name *</span>
+              <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Student full name" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Nepali Name</span>
+              <input value={form.nameNe || ''} onChange={(e) => setForm({ ...form, nameNe: e.target.value })} placeholder="देवनागरी नाम" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal font-nepali" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Student ID (auto if blank)</span>
+              <input value={form.studentId} onChange={(e) => setForm({ ...form, studentId: e.target.value })} placeholder="TSS-2026-XXXX" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal font-mono" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Admission Number</span>
+              <input value={form.admissionNo} onChange={(e) => setForm({ ...form, admissionNo: e.target.value })} placeholder="ADM-..." className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal font-mono" />
+            </label>
 
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Faculty *</span>
+              <select value={form.faculty || 'General (School Level)'} onChange={(e) => handleFacultyChange(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal bg-white">
+                {FACULTY_OPTIONS.map((f) => (
+                  <option key={f.id} value={f.name}>{f.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Class *</span>
+              <select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal bg-white">
+                {selectedFacultyObj.allowedClasses.map((cls) => (
+                  <option key={cls} value={cls}>{cls}</option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Section</span>
+              <input value={form.section || ''} onChange={(e) => setForm({ ...form, section: e.target.value })} placeholder="A" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Roll Number</span>
+              <input value={form.rollNo || ''} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} placeholder="1" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal tabular-nums" />
+            </label>
+
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Date of Birth (AD)</span>
+              <input type="date" value={form.dobAd || ''} onChange={(e) => setForm({ ...form, dobAd: e.target.value, dobBs: adToBs(e.target.value) })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Gender</span>
+              <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value as Student['gender'] })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal bg-white">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Academic Year</span>
+              <input value={form.academicYear || form.session} onChange={(e) => setForm({ ...form, academicYear: e.target.value, session: e.target.value })} placeholder="2082 BS" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Enrollment Status</span>
+              <select value={form.enrollmentStatus || form.status} onChange={(e) => setForm({ ...form, enrollmentStatus: e.target.value as Student['enrollmentStatus'] })} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal bg-white">
+                <option value="Active">Active</option>
+                <option value="Enrolled">Enrolled</option>
+                <option value="Transferred">Transferred</option>
+                <option value="Graduated">Graduated</option>
+                <option value="Archived">Archived</option>
+              </select>
+            </label>
+
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Contact Number</span>
+              <input value={form.contactNumber || ''} onChange={(e) => setForm({ ...form, contactNumber: e.target.value })} placeholder="98XXXXXXXX" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+            <label className="space-y-1 text-xs font-medium text-slate-700">
+              <span>Symbol Number</span>
+              <input value={form.symbolNo || ''} onChange={(e) => setForm({ ...form, symbolNo: e.target.value })} placeholder="Optional" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal font-mono" />
+            </label>
+            <label className="sm:col-span-2 space-y-1 text-xs font-medium text-slate-700">
+              <span>Address</span>
+              <input value={form.address || ''} onChange={(e) => setForm({ ...form, address: e.target.value })} placeholder="Ward, Municipality, District" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+            </label>
+
+            <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-4 pt-2 border-t border-slate-100">
+              {form.photoUrl && (
+                <SafeImage src={form.photoUrl} alt="Student preview" className="w-14 h-14 rounded-lg object-cover border border-slate-200" />
+              )}
+              <label className="flex-1 min-w-[200px] space-y-1 text-xs font-medium text-slate-700">
+                <span>Student Photo URL</span>
+                <input value={form.photoUrl || ''} onChange={(e) => setForm({ ...form, photoUrl: e.target.value })} placeholder="https://... or upload image" className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-normal" />
+              </label>
+              <label className="self-end inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 border border-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-200 cursor-pointer">
+                <Upload className="w-3.5 h-3.5" />
+                {uploadingPhoto ? 'Uploading...' : 'Upload Photo'}
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handlePhotoUpload(e.target.files[0])} />
+              </label>
+            </div>
+          </div>
+
+          {/* Parent / Guardian Information (Multiple Records Supported) */}
+          <div className="space-y-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-900">Parent / Guardian Information</h3>
+              <button type="button" onClick={addParentRow} className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                <Plus className="w-3.5 h-3.5" />Add Another Guardian
+              </button>
+            </div>
+            {(form.parents || [emptyParentRecord()]).map((p, idx) => (
+              <div key={p.id || idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 relative">
+                {idx > 0 && (
+                  <button type="button" onClick={() => removeParentRow(idx)} className="absolute top-2.5 right-2.5 text-red-600 hover:text-red-700 cursor-pointer" title="Remove guardian">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Father&apos;s Name</span>
+                  <input value={p.fatherName || ''} onChange={(e) => updateParentRow(idx, { fatherName: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Mother&apos;s Name</span>
+                  <input value={p.motherName || ''} onChange={(e) => updateParentRow(idx, { motherName: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Guardian&apos;s Name (if applicable)</span>
+                  <input value={p.guardianName || ''} onChange={(e) => updateParentRow(idx, { guardianName: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Relationship</span>
+                  <input value={p.relationship || ''} onChange={(e) => updateParentRow(idx, { relationship: e.target.value })} placeholder="Father / Mother / Guardian" className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Parent Contact Number</span>
+                  <input value={p.contactNumber || ''} onChange={(e) => updateParentRow(idx, { contactNumber: e.target.value })} placeholder="98XXXXXXXX" className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Parent Email (optional)</span>
+                  <input type="email" value={p.email || ''} onChange={(e) => updateParentRow(idx, { email: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+                <label className="sm:col-span-2 space-y-1 text-xs font-medium text-slate-700">
+                  <span>Permanent Address</span>
+                  <input value={p.permanentAddress || ''} onChange={(e) => updateParentRow(idx, { permanentAddress: e.target.value })} className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm font-normal" />
+                </label>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className="px-5 py-2 bg-[#14532D] text-white text-xs font-semibold rounded-lg hover:bg-[#166534] disabled:opacity-60 btn-lift cursor-pointer">
+              {saving ? 'Saving...' : form.id ? 'Update Student Profile' : 'Register & Generate Codes'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Search & Filters */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 no-print">
+        <div className="md:col-span-6 relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by name, class, faculty, ID, student code, or parent code..."
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-lg text-sm"
+          />
+        </div>
+        <select
+          value={facultyFilter}
+          onChange={(e) => setFacultyFilter(e.target.value)}
+          className="md:col-span-3 px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm"
+        >
+          <option value="All">All Faculties</option>
+          {FACULTY_OPTIONS.map((f) => (
+            <option key={f.id} value={f.name}>{f.name}</option>
+          ))}
+        </select>
+        <select
+          value={classFilter}
+          onChange={(e) => setClassFilter(e.target.value)}
+          className="md:col-span-3 px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-sm"
+        >
+          <option value="All">All Classes</option>
+          {ALL_CLASSES.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* Students Table */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto no-print">
         <table className="w-full text-sm text-left">
           <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
             <tr>
-              <th className="py-3 px-4">ID</th>
-              <th className="py-3 px-4">Name</th>
-              <th className="py-3 px-4">Grade</th>
-              <th className="py-3 px-4">Guardian</th>
+              <th className="py-3 px-4">Student</th>
+              <th className="py-3 px-4">Faculty / Class</th>
+              <th className="py-3 px-4">Student Login Code</th>
+              <th className="py-3 px-4">Parent Login Code</th>
               <th className="py-3 px-4">Status</th>
               <th className="py-3 px-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {filtered.length === 0 ? <tr><td colSpan={6} className="py-8 text-center text-slate-500">No students registered yet.</td></tr> : filtered.map((s) => (
-              <tr key={s.id}>
-                <td className="py-3 px-4 font-mono text-xs tabular-nums">{s.studentId}</td>
-                <td className="py-3 px-4 font-medium">{s.fullName}</td>
-                <td className="py-3 px-4">{s.grade} {s.section}</td>
-                <td className="py-3 px-4 text-xs text-slate-600">{s.guardianName} · {s.guardianPhone}</td>
-                <td className="py-3 px-4 text-xs font-semibold text-[#14532D]">{s.status}</td>
-                <td className="py-3 px-4 text-right space-x-2">
-                  <button type="button" onClick={() => setPrintStudent(s)} className="text-xs font-medium text-slate-700 hover:underline cursor-pointer">ID Card</button>
-                  <button type="button" onClick={() => setForm(s)} className="text-xs font-medium text-[#14532D] hover:underline cursor-pointer">Edit</button>
-                  <button type="button" onClick={async () => { if (confirm('Archive/delete student?')) { await removeDocument('students', s.id); load(); } }} className="text-xs text-red-600 cursor-pointer">Delete</button>
-                </td>
-              </tr>
-            ))}
+            {loading ? (
+              <tr><td colSpan={6} className="py-10 text-center text-slate-500">Loading student records...</td></tr>
+            ) : filtered.length === 0 ? (
+              <tr><td colSpan={6} className="py-10 text-center text-slate-500">No students match your search or filter criteria.</td></tr>
+            ) : (
+              filtered.map((s) => {
+                const creds = credsMap[s.id];
+                return (
+                  <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-3">
+                        {s.photoUrl ? (
+                          <SafeImage src={s.photoUrl} alt={s.fullName} className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-[#F0FDF4] text-[#14532D] font-semibold text-xs flex items-center justify-center shrink-0">
+                            {s.fullName.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 truncate">{s.fullName}</p>
+                          <p className="text-xs text-slate-500 font-mono tabular-nums">{s.studentId}{s.rollNo ? ` · Roll ${s.rollNo}` : ''}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <p className="text-xs font-semibold text-slate-800">{s.faculty || 'General (School Level)'}</p>
+                      <p className="text-xs text-slate-500">{s.grade}{s.section ? ` (${s.section})` : ''}</p>
+                    </td>
+                    <td className="py-3 px-4">
+                      {creds ? (
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`font-mono text-xs tabular-nums ${creds.studentCodeActive ? 'text-[#14532D] font-semibold' : 'text-slate-400 line-through'}`}>
+                              {creds.studentCode}
+                            </span>
+                            <button type="button" onClick={() => copyCode(creds.studentCode, `s-${s.id}`, 'Student code')} className="text-slate-500 hover:text-[#14532D] cursor-pointer" title="Copy">
+                              {copiedKey === `s-${s.id}` ? <Check className="w-3.5 h-3.5 text-[#14532D]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                            <button type="button" onClick={() => handleRegenerate(s, 'student')} className="text-slate-500 hover:text-[#14532D] cursor-pointer" title="Regenerate">
+                              <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                            <button type="button" onClick={() => handleToggleCode(s, 'student')} className={`${creds.studentCodeActive ? 'text-[#14532D]' : 'text-red-500'} cursor-pointer`} title={creds.studentCodeActive ? 'Deactivate' : 'Activate'}>
+                              <Power className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <p className="text-[11px] text-slate-500">{creds.studentCodeActive ? 'Active' : 'Deactivated'}</p>
+                        </div>
+                      ) : (
+                        <button type="button" onClick={() => handleEnsureCodes(s)} className="inline-flex items-center gap-1 text-xs font-semibold text-[#14532D] hover:underline cursor-pointer">
+                          <KeyRound className="w-3.5 h-3.5" />Generate
+                        </button>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      {creds ? (
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className={`font-mono text-xs tabular-nums ${creds.parentCodeActive ? 'text-slate-800 font-semibold' : 'text-slate-400 line-through'}`}>
+                              {creds.parentCode}
+                            </span>
+                            <button type="button" onClick={() => copyCode(creds.parentCode, `p-${s.id}`, 'Parent code')} className="text-slate-500 hover:text-[#14532D] cursor-pointer" title="Copy">
+                              {copiedKey === `p-${s.id}` ? <Check className="w-3.5 h-3.5 text-[#14532D]" /> : <Copy className="w-3.5 h-3.5" />}
+                            </button>
+                            <button type="button" onClick={() => handleRegenerate(s, 'parent')} className="text-slate-500 hover:text-[#14532D] cursor-pointer" title="Regenerate">
+                              <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                            <button type="button" onClick={() => handleToggleCode(s, 'parent')} className={`${creds.parentCodeActive ? 'text-[#14532D]' : 'text-red-500'} cursor-pointer`} title={creds.parentCodeActive ? 'Deactivate' : 'Activate'}>
+                              <Power className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <p className="text-[11px] text-slate-500">{s.guardianName || 'Guardian'} · {creds.parentCodeActive ? 'Active' : 'Deactivated'}</p>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400">Pending</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-xs font-semibold text-[#14532D]">
+                      {s.enrollmentStatus || s.status}
+                    </td>
+                    <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                      <button type="button" onClick={() => setPrintStudent(s)} className="text-xs font-semibold text-slate-700 hover:text-[#14532D] hover:underline cursor-pointer">
+                        Print Card
+                      </button>
+                      <button type="button" onClick={() => handleEdit(s)} className="text-xs font-semibold text-[#14532D] hover:underline cursor-pointer">
+                        Edit
+                      </button>
+                      <button type="button" onClick={() => handleDelete(s)} className="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
 
+      {/* Printable Student Information Card with Login Codes */}
       {printStudent && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl p-6 max-w-sm w-full space-y-4">
-            <div className="border-2 border-[#14532D] rounded-lg p-5 text-center space-y-2">
-              <p className="font-nepali text-xs font-bold text-[#14532D]">{settings.nameNe}</p>
-              <p className="font-display text-base font-bold">{settings.nameEn}</p>
-              <p className="text-[11px] text-slate-500">STUDENT IDENTITY CARD</p>
-              <div className="pt-3 border-t border-slate-200 text-left text-xs space-y-1">
-                <p><strong>Name:</strong> {printStudent.fullName}</p>
-                <p><strong>ID:</strong> {printStudent.studentId}</p>
-                <p><strong>Grade:</strong> {printStudent.grade} {printStudent.section}</p>
-                <p><strong>Guardian:</strong> {printStudent.guardianName}</p>
-                <p><strong>Phone:</strong> {printStudent.guardianPhone}</p>
+          <div className="bg-white rounded-xl p-6 max-w-md w-full space-y-4">
+            <div className="border-2 border-[#14532D] rounded-xl p-6 space-y-4">
+              <div className="text-center border-b border-slate-200 pb-3 space-y-0.5">
+                <p className="font-nepali text-xs font-bold text-[#14532D]">{settings.nameNe}</p>
+                <p className="font-display text-lg font-bold text-slate-900">{settings.nameEn}</p>
+                <p className="text-[11px] text-slate-500">{settings.addressEn}</p>
+                <p className="text-[11px] font-semibold tracking-wider text-[#CA8A04] uppercase pt-1">
+                  Student Information &amp; Portal Access Card
+                </p>
               </div>
+
+              <div className="flex items-start gap-4">
+                {printStudent.photoUrl ? (
+                  <SafeImage src={printStudent.photoUrl} alt={printStudent.fullName} className="w-20 h-20 rounded-lg object-cover border border-slate-300 shrink-0" />
+                ) : (
+                  <div className="w-20 h-20 rounded-lg bg-[#F0FDF4] text-[#14532D] font-bold text-xl flex items-center justify-center border border-slate-200 shrink-0">
+                    {printStudent.fullName.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="text-xs space-y-1 text-slate-700">
+                  <p className="font-bold text-sm text-slate-900">{printStudent.fullName}</p>
+                  <p><strong>Student ID:</strong> <span className="font-mono">{printStudent.studentId}</span></p>
+                  <p><strong>Faculty:</strong> {printStudent.faculty || 'General (School Level)'}</p>
+                  <p><strong>Class:</strong> {printStudent.grade}{printStudent.section ? ` · Sec ${printStudent.section}` : ''}{printStudent.rollNo ? ` · Roll ${printStudent.rollNo}` : ''}</p>
+                  {printStudent.admissionNo && <p><strong>Admission No:</strong> <span className="font-mono">{printStudent.admissionNo}</span></p>}
+                  <p><strong>Guardian:</strong> {printStudent.guardianName} ({printStudent.guardianPhone})</p>
+                </div>
+              </div>
+
+              {credsMap[printStudent.id] && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-200">
+                  <div className="bg-[#F0FDF4] border border-[#14532D]/20 rounded-lg p-3 text-center">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#14532D]">Student Portal Code</p>
+                    <p className="font-mono text-sm font-bold text-slate-900 mt-1 tabular-nums">{credsMap[printStudent.id].studentCode}</p>
+                  </div>
+                  <div className="bg-[#FEFCE8] border border-[#CA8A04]/30 rounded-lg p-3 text-center">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#854D0E]">Parent Portal Code</p>
+                    <p className="font-mono text-sm font-bold text-slate-900 mt-1 tabular-nums">{credsMap[printStudent.id].parentCode}</p>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-[10px] text-slate-500 text-center">
+                Keep these login codes confidential. Lost codes can be regenerated by the school administration.
+              </p>
             </div>
             <div className="flex justify-end gap-2 no-print">
-              <button type="button" onClick={() => setPrintStudent(null)} className="px-3 py-1.5 border border-slate-300 rounded text-xs cursor-pointer">Close</button>
-              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#14532D] text-white rounded text-xs cursor-pointer"><Printer className="w-3.5 h-3.5" />Print</button>
+              <button type="button" onClick={() => setPrintStudent(null)} className="px-3.5 py-2 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">
+                Close
+              </button>
+              <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#14532D] text-white rounded-lg text-xs font-semibold cursor-pointer">
+                <Printer className="w-3.5 h-3.5" />Print Card
+              </button>
             </div>
           </div>
         </div>

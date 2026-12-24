@@ -147,15 +147,56 @@
         "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
         "dobAd": { "type": "string", "maxLength": 20 },
         "dobBs": { "type": "string", "maxLength": 20 },
+        "faculty": { "type": "string", "maxLength": 80 },
         "grade": { "type": "string", "maxLength": 40 },
         "section": { "type": "string", "maxLength": 20 },
         "rollNo": { "type": "string", "maxLength": 20 },
+        "contactNumber": { "type": "string", "maxLength": 40 },
         "session": { "type": "string", "maxLength": 30 },
+        "academicYear": { "type": "string", "maxLength": 30 },
         "guardianName": { "type": "string", "maxLength": 140 },
         "guardianPhone": { "type": "string", "maxLength": 40 },
+        "parents": { "type": "array" },
+        "enrollmentStatus": { "type": "string", "enum": ["Enrolled", "Active", "Transferred", "Graduated", "Archived"] },
         "status": { "type": "string", "enum": ["Active", "Transferred", "Graduated", "Archived"] }
       },
       "required": ["studentId", "fullName", "grade", "session", "status"]
+    },
+    "PortalCodeRecord": {
+      "title": "PortalCodeRecord",
+      "description": "Hashed student/parent login projection keyed by 64-char SHA-256 hex digest. Public list forbidden; exact-hash get only when active.",
+      "type": "object",
+      "properties": {
+        "codeHash": { "type": "string", "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "role": { "type": "string", "enum": ["student", "parent"] },
+        "active": { "type": "boolean" },
+        "studentDocId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "faculty": { "type": "string", "maxLength": 80 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "enrollmentStatus": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["codeHash", "role", "active", "studentDocId", "studentId", "fullName", "faculty", "grade"]
+    },
+    "StudentCredentials": {
+      "title": "StudentCredentials",
+      "description": "Admin-only vault storing generated Student and Parent login codes and hashes for display, copy, regeneration, and revocation.",
+      "type": "object",
+      "properties": {
+        "studentDocId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 140 },
+        "faculty": { "type": "string", "maxLength": 80 },
+        "grade": { "type": "string", "maxLength": 40 },
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "studentCodeHash": { "type": "string", "maxLength": 64 },
+        "studentCodeActive": { "type": "boolean" },
+        "parentCode": { "type": "string", "maxLength": 40 },
+        "parentCodeHash": { "type": "string", "maxLength": 64 },
+        "parentCodeActive": { "type": "boolean" }
+      },
+      "required": ["studentDocId", "studentCode", "studentCodeHash", "parentCode", "parentCodeHash"]
     },
     "Teacher": {
       "title": "Teacher",
@@ -277,6 +318,8 @@
     "/notifications/{notificationId}": { "schema": "SchoolSettings", "description": "In-app notifications." },
     "/activityLogs/{logId}": { "schema": "SchoolSettings", "description": "Immutable administrative audit logs." },
     "/programs/{programId}": { "schema": "SchoolSettings", "description": "Verified academic programs." },
-    "/admissionStatus/{applicationNo}": { "schema": "AdmissionApplication", "description": "Public sanitized admission status lookup." }
+    "/admissionStatus/{applicationNo}": { "schema": "AdmissionApplication", "description": "Public sanitized admission status lookup." },
+    "/portalCodes/{codeHash}": { "schema": "PortalCodeRecord", "description": "Exact SHA-256 hash lookup for active Student and Parent portal access." },
+    "/studentCredentials/{studentDocId}": { "schema": "StudentCredentials", "description": "Admin-only generated login code vault." }
   }
 }
