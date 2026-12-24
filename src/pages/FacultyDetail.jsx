@@ -1,4 +1,5 @@
 import { Link, Navigate, useParams } from "react-router-dom";
+import "./FacultyDetail.css";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { faculties, facultyPhotoFallbacks } from "../facultyData.js";
