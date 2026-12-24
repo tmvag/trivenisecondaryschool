@@ -4,6 +4,7 @@ import SiteLayout from "./components/SiteLayout.jsx";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Programs from "./pages/Programs.jsx";
+import FacultyDetail from "./pages/FacultyDetail.jsx";
 import Principal from "./pages/Principal.jsx";
 import Teachers from "./pages/Teachers.jsx";
 import Notices from "./pages/Notices.jsx";
@@ -16,7 +17,7 @@ function RouteEffects() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "auto" });
-    const pageName = location.pathname === "/" ? "Home" : location.pathname.slice(1).replace(/^./, (letter) => letter.toUpperCase());
+    const pageName = location.pathname === "/" ? "Home" : location.pathname.split("/").filter(Boolean).slice(-1)[0].replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
     document.title = pageName + " | " + school.name;
   }, [location.pathname]);
   return null;
@@ -35,6 +36,7 @@ function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
           <Route path="/programs" element={<Programs />} />
+          <Route path="/faculties/:slug" element={<FacultyDetail />} />
           <Route path="/principal" element={<Principal />} />
           <Route path="/teachers" element={<Teachers />} />
           <Route path="/notices" element={<Notices />} />
