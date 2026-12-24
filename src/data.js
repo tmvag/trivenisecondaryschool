@@ -1,27 +1,47 @@
-// EDIT THIS FILE to update the school's text, programs, slides and notices.
+// Central source of truth for school information and website content.
 export const school = {
   name: "Triveni Secondary School",
+  nepaliName: "त्रिवेणी माध्यमिक विद्यालय",
   address: "Tallo Katari, Katari Municipality–4, Udayapur District, Koshi Province, Nepal",
+  shortAddress: "Tallo Katari, Katari–4, Udayapur",
   schoolCode: "03450154",
-  about: "Triveni Secondary School is a community school located in Tallo Katari, Katari Municipality–4, Udayapur District, Koshi Province, Nepal. The school serves learners through school-level and higher-secondary education."
+  phone: "035-450-154",
+  phoneLink: "tel:035450154",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Triveni+Secondary+School+Katari+Udayapur+Nepal",
+  principal: "Gyanendra Bahadur Karki",
+  principalTitle: "Principal",
+  description: "A community school committed to quality education, practical learning, discipline and the all-round development of every student.",
+  principalMessage: "We are committed to providing an inclusive and supportive learning environment where students build knowledge, develop practical skills and grow into responsible citizens. We welcome students, parents and community members to work with us in making learning meaningful."
 };
 
+export const navigation = [
+  { label: "Home", to: "/" }, { label: "About", to: "/about" },
+  { label: "Programs", to: "/programs" }, { label: "Principal", to: "/principal" },
+  { label: "Notices", to: "/notices" }, { label: "Gallery", to: "/gallery" },
+  { label: "Admissions", to: "/admissions" }
+];
+
 export const programs = [
-  { title: "General Education", classes: "Nursery – Grade 10", description: "Foundational learning, languages, mathematics, science, social studies and preparation for the Secondary Education Examination (SEE)." },
-  { title: "Plant Science", classes: "Grades 9 – 12", description: "Technical and practical education in plant science, agriculture, horticulture and related subjects." },
-  { title: "Pure Science", classes: "Grades 11 – 12", description: "Higher-secondary science education with core subjects including Physics, Chemistry, Biology and Mathematics." },
-  { title: "+2 Management", classes: "Grades 11 – 12", description: "Learning in accounting, business studies, economics and management." },
-  { title: "+2 Humanities", classes: "Grades 11 – 12", description: "Learning focused on social sciences, languages, society and analytical understanding." },
-  { title: "+2 Education", classes: "Grades 11 – 12", description: "Foundations of education, teaching, learning and child development." }
+  { title: "General Education", classes: "Nursery – Grade 10", category: "School Level", description: "Foundational learning across languages, mathematics, science, social studies and other core subjects, including preparation for the Secondary Education Examination (SEE).", icon: "01" },
+  { title: "Plant Science", classes: "Grades 9 – 12", category: "Technical Education", description: "Technical and practical education in plant science, agriculture, horticulture and related fields, connecting classroom learning with real-world applications.", icon: "02" },
+  { title: "Pure Science", classes: "Grades 11 – 12", category: "+2 Faculty", description: "Higher-secondary science learning with core areas including Physics, Chemistry, Biology and Mathematics.", icon: "03" },
+  { title: "+2 Management", classes: "Grades 11 – 12", category: "+2 Faculty", description: "Learning in accounting, business studies, economics and the fundamentals of management.", icon: "04" },
+  { title: "+2 Humanities", classes: "Grades 11 – 12", category: "+2 Faculty", description: "A study pathway focused on society, social sciences, languages and critical understanding.", icon: "05" },
+  { title: "+2 Education", classes: "Grades 11 – 12", category: "+2 Faculty", description: "An introduction to education, teaching and learning, and the foundations of child development.", icon: "06" }
 ];
 
 export const slides = [
-  { image: "/images/campus.jpg", title: "A welcoming place to learn" },
-  { image: "/images/classroom.jpg", title: "Focused classroom learning" },
-  { image: "/images/library.jpg", title: "A space for reading and discovery" }
+  { image: "/images/campus.jpg", eyebrow: "WELCOME TO TRIVENI", title: "Learning Today,", highlight: "Leading Tomorrow.", description: "A welcoming learning community focused on knowledge, practical skills and the growth of every student." },
+  { image: "/images/classroom.jpg", eyebrow: "LEARN WITH PURPOSE", title: "Building Knowledge,", highlight: "Creating Possibilities.", description: "A supportive environment where curiosity, discipline and active learning help students move forward." },
+  { image: "/images/library.jpg", eyebrow: "DISCOVER AND GROW", title: "A Foundation for", highlight: "Lifelong Learning.", description: "Encouraging students to read, explore new ideas and develop confidence for the future." }
 ];
 
-// Add or edit notices here. Keep this list empty until an official notice is ready.
-export const notices = [
-  // { title: "Admission Open", date: "2083-01-01", category: "Admission" }
+// Publish only verified, official school announcements here.
+export const notices = [];
+
+export const galleryImages = [
+  { src: "/images/campus.jpg", alt: "Triveni Secondary School campus", title: "School Campus" },
+  { src: "/images/classroom.jpg", alt: "Classroom at Triveni Secondary School", title: "Classroom Learning" },
+  { src: "/images/library.jpg", alt: "Library and reading space", title: "Library" },
+  { src: "/images/school-emblem.jpg", alt: "Triveni Secondary School emblem", title: "School Emblem", contain: true }
 ];
