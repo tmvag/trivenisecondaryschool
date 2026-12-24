@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { navigation, school } from "../data.js";
+import { navigation, notices, school } from "../data.js";
 
 function Brand({ footer = false }) {
   return (
@@ -36,6 +36,65 @@ function Header() {
   );
 }
 
+function LatestNotice() {
+  const latestNotice = [...notices]
+    .sort((a, b) => String(b.isoDate || b.date || "").localeCompare(String(a.isoDate || a.date || "")))[0];
+  const [popupOpen, setPopupOpen] = useState(Boolean(latestNotice));
+
+  useEffect(() => {
+    if (!popupOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setPopupOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [popupOpen]);
+
+  if (!latestNotice) return null;
+  const noticeUrl = "/notices/" + (latestNotice.slug || latestNotice.id);
+  const tickerText = latestNotice.title + " — " + (latestNotice.description || "Please read the latest school notice.");
+
+  return (
+    <>
+      <section className="notice-ticker" aria-label="Latest school notice">
+        <span className="notice-ticker__label">LATEST NOTICE</span>
+        <div className="notice-ticker__window">
+          <div className="notice-ticker__track">
+            <Link className="notice-ticker__item" to={noticeUrl}>{tickerText} <span>Read notice ↗</span></Link>
+            <Link className="notice-ticker__item" to={noticeUrl} aria-hidden="true" tabIndex={-1}>{tickerText} <span>Read notice ↗</span></Link>
+          </div>
+        </div>
+      </section>
+
+      {popupOpen && (
+        <div className="notice-popup-backdrop" role="presentation">
+          <section className="notice-popup" role="dialog" aria-modal="true" aria-labelledby="latest-notice-title">
+            <div className="notice-popup__topline"><span>TRIVENI SECONDARY SCHOOL</span><button className="notice-popup__close" type="button" onClick={() => setPopupOpen(false)} aria-label="Close notice">×</button></div>
+            <div className="notice-popup__content">
+              <p className="notice-popup__eyebrow">Latest school notice</p>
+              {latestNotice.category && <span className="notice-popup__category">{latestNotice.category}</span>}
+              <h2 id="latest-notice-title">{latestNotice.title}</h2>
+              <p className="notice-popup__date">{latestNotice.date}</p>
+              <p className="notice-popup__description">{latestNotice.description}</p>
+              {String(latestNotice.category || "").toLowerCase().includes("demo") && <p className="notice-popup__demo">DEMO NOTICE — Sample content for website demonstration only.</p>}
+              <div className="notice-popup__actions">
+                <Link className="button button--primary" to={noticeUrl} onClick={() => setPopupOpen(false)}>Read full notice <span aria-hidden="true">↗</span></Link>
+                <button className="button button--secondary" type="button" onClick={() => setPopupOpen(false)}>Skip for now</button>
+              </div>
+            </div>
+            <div className="notice-popup__footer">Please check this section regularly for school updates.</div>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
 function Footer() {
   return (
     <footer className="site-footer">
@@ -50,5 +109,5 @@ function Footer() {
 }
 
 export default function SiteLayout({ children }) {
-  return <div id="top" className="app-shell"><a className="skip-link" href="#main-content">Skip to content</a><Header />{children}<Footer /></div>;
+  return <div id="top" className="app-shell"><a className="skip-link" href="#main-content">Skip to content</a><Header /><LatestNotice />{children}<Footer /></div>;
 }
