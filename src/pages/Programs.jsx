@@ -1,17 +1,17 @@
 import { Link } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { programs } from "../data.js";
+import { faculties } from "../facultyData.js";
 
 export default function Programs() {
   return (
     <main id="main-content">
-      <PageHero eyebrow="ACADEMIC OPPORTUNITIES" title="Academic programs" description="Explore the school-level, technical and higher-secondary learning pathways at Triveni Secondary School." />
+      <PageHero eyebrow="ACADEMIC OPPORTUNITIES" title="Academic programs and faculties" description="Explore the learning pathways at Triveni Secondary School, with dedicated pages for subjects, curriculum, practical work and learning activities." />
       <section className="section"><div className="container">
-        <SectionHeading eyebrow="FIND YOUR PATHWAY" title="Programs and faculties" description="Program availability, subject combinations and admission requirements may vary. Contact the school for the latest official details." />
-        <div className="program-grid program-grid--all">{programs.map((program) => <article className="program-card program-card--large" key={program.title}><span className="program-card__number">{program.icon}</span><span className="program-card__category">{program.category}</span><h2>{program.title}</h2><p className="program-card__classes">{program.classes}</p><p>{program.description}</p><Link className="text-link" to="/admissions">Ask about admission <span>→</span></Link></article>)}</div>
+        <SectionHeading eyebrow="FIND YOUR PATHWAY" title="Explore our faculties" description="Select a faculty to explore its subject areas, curriculum overview, practical activities, learning opportunities and gallery." />
+        <div className="program-grid program-grid--all faculty-directory">{faculties.map((faculty) => <article className="program-card program-card--large faculty-card" key={faculty.slug}><span className="program-card__number">{faculty.icon}</span><span className="program-card__category">{faculty.category}</span><h2>{faculty.title}</h2><p className="program-card__classes">{faculty.level}</p><p>{faculty.intro}</p><Link className="text-link" to={"/faculties/" + faculty.slug}>Explore faculty <span>→</span></Link></article>)}</div>
       </div></section>
-      <section className="cta-band"><div className="container cta-band__inner"><div><p className="eyebrow eyebrow--gold">NEED MORE INFORMATION?</p><h2>Let us help you choose a learning pathway.</h2><p>Contact the school office for current program details and subject combinations.</p></div><Link className="button button--gold" to="/contact">Contact the school ↗</Link></div></section>
+      <section className="cta-band"><div className="container cta-band__inner"><div><p className="eyebrow eyebrow--gold">NEED MORE INFORMATION?</p><h2>Choose a learning pathway with confidence.</h2><p>Contact the school office for the latest official subject combinations, admission details and curriculum information.</p></div><Link className="button button--gold" to="/contact">Contact the school ↗</Link></div></section>
     </main>
   );
 }
