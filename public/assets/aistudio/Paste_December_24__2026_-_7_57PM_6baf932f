@@ -1,0 +1,1359 @@
+# PROJECT: TRIVENI SECONDARY SCHOOL – COMPLETE DIGITAL SCHOOL ECOSYSTEM
+
+## ROLE AND EXPECTATIONS
+
+Act as an expert software architect, senior full-stack developer, UI/UX designer, Firebase engineer, database architect, cybersecurity specialist, and educational technology consultant.
+
+Your task is to design and develop a complete, production-ready digital ecosystem for Triveni Secondary School, Nepal.
+
+This is not a simple school information website. It must be a comprehensive school website combined with a full School Management Information System (SMIS).
+
+The project must have two interconnected applications:
+
+1. A beautiful, professional public-facing school website.
+2. A comprehensive, secure, fully functional admin dashboard that allows authorized school personnel to manage the entire website and school management system without writing code.
+
+Build an actual working application with real database integration, authentication, file storage, administrative functionality, and responsive design.
+
+Do not create a static mockup or a frontend-only prototype.
+
+---
+
+# 1. OFFICIAL SCHOOL IDENTITY
+
+Use the following initial information throughout the application.
+
+School Name: Triveni Secondary School
+
+Nepali Name: त्रिवेणी माध्यमिक विद्यालय
+
+Principal: Gyanendra Bahadur Karki
+
+School Code: 03450154
+
+Address:
+Tallo Katari, Katari Municipality–4,
+Udayapur District, Koshi Province, Nepal.
+
+Country: Nepal
+
+School Type: Community Secondary School
+
+Education Levels: Nursery to Grade 12.
+
+Affiliation: National Examinations Board (NEB), Nepal.
+
+Initially listed academic programs:
+- Nursery and School Education.
+- +2 Humanities.
+- +2 Management.
+- +2 Education.
+
+Email, telephone, official logo, social media links, establishment date, and other institutional details should be editable from the admin dashboard.
+
+Do not invent missing contact information, registration numbers, accreditation details, achievements, or historical facts.
+
+Use the supplied information as initial configuration, and allow the administrator to correct it.
+
+All public school information must be stored in Firebase and dynamically displayed.
+
+---
+
+# 2. TECHNOLOGY STACK – GOOGLE ECOSYSTEM
+
+Use Google AI Studio Build Mode to develop the application.
+
+Preferred technologies:
+
+### Frontend
+- React.js.
+- TypeScript.
+- Vite where appropriate.
+- Tailwind CSS.
+- Lucide React icons.
+- React Router.
+- Reusable components.
+- Modern responsive UI.
+
+### Backend and Database
+Use Firebase and Google Cloud services.
+
+Required services:
+
+1. Firebase Authentication – user authentication and login.
+2. Cloud Firestore – all application data and content.
+3. Firebase Storage – photographs, logos, PDFs, videos, and uploaded documents.
+4. Firebase Security Rules – database and storage access control.
+5. Firebase App Check – application protection where supported.
+6. Firebase Cloud Messaging – optional notifications.
+7. Firebase Analytics – optional usage analytics.
+8. Cloud Functions for Firebase – secure server-side operations when required.
+
+### Hosting and Deployment
+
+Use the following hosting architecture:
+
+- Firebase Hosting for the public frontend when compatible with the application architecture.
+- Firebase App Hosting or Google Cloud Run for server-rendered or full-stack deployment as appropriate.
+- Google Cloud Run for secure server-side APIs and backend functionality where required.
+- Firebase Storage for uploaded media and documents.
+
+IMPORTANT:
+Google AI Studio's built-in publishing workflow may deploy full-stack web applications to Cloud Run. Use that workflow when appropriate. Do not pretend that Cloud Run deployment is Firebase Hosting.
+
+Choose the architecture that is fully compatible with Google AI Studio and Firebase.
+
+### Development requirements
+
+- Use the official Firebase JavaScript SDK.
+- Use environment variables for configuration.
+- Never expose private API keys or administrative credentials.
+- Use Firebase Emulator Suite where practical for testing.
+- Use TypeScript types for database models.
+- Create reusable service layers.
+- Maintain clean, scalable code architecture.
+
+If Firebase integration is offered by Google AI Studio, enable it and connect the correct project.
+
+Before selecting the Firestore region, choose an appropriate supported region based on data residency, latency, and the school's location. Explain that database locations are difficult or impossible to change later.
+
+---
+
+# 3. PROFESSIONAL UI/UX DESIGN
+
+Create a premium educational institution website.
+
+The website should look like a professionally designed website for a well-established secondary school.
+
+### Branding
+
+Primary color: Deep Forest Green.
+
+Secondary color: White.
+
+Accent color: Golden Yellow.
+
+Supporting colors: Light Green, Dark Navy, and neutral gray.
+
+### Design philosophy
+
+- Clean and modern.
+- Professional educational appearance.
+- Elegant typography.
+- Consistent spacing.
+- Beautiful image presentation.
+- Smooth but subtle animations.
+- Clear navigation.
+- High accessibility.
+- Strong mobile experience.
+- Professional cards and tables.
+- Attractive dashboard components.
+
+Use a consistent design system throughout the public website and admin panel.
+
+Use suitable Nepali Unicode fonts such as Noto Sans Devanagari.
+
+Do not use excessive gradients, unnecessary animations, or childish visual styles.
+
+The website must feel trustworthy, official, modern, and educational.
+
+---
+
+# 4. PUBLIC WEBSITE
+
+Create the following public-facing navigation structure.
+
+### Main navigation
+
+1. Home
+2. About School
+3. Academics
+4. Our Teachers
+5. Notices
+6. Admissions
+7. Examination & Results
+8. Gallery
+9. Downloads
+10. Events
+11. Contact Us
+
+Add configurable dropdown menus.
+
+The admin must be able to create, rename, reorder, hide, show, and delete navigation items without coding.
+
+### Homepage design
+
+Build the homepage in the following order.
+
+**A. Top Information Bar**
+
+Display:
+- School contact information.
+- Email.
+- Location.
+- Social media links.
+- Nepali/English language switcher.
+
+**B. School Header**
+
+Display:
+- School logo.
+- Nepali school name.
+- English school name.
+- School address.
+- Official school identity.
+
+**C. Navigation Bar**
+
+Create a responsive sticky navigation menu.
+
+**D. Latest Notice Ticker**
+
+Create a horizontally scrolling notice ticker.
+
+Features:
+- Latest announcements.
+- Important notices.
+- Admission information.
+- Examination notices.
+- Holiday announcements.
+- Emergency announcements.
+
+Admin controls:
+- Add.
+- Edit.
+- Delete.
+- Pin.
+- Schedule.
+- Publish.
+- Unpublish.
+- Enable or disable scrolling.
+
+**E. Hero Banner / Image Slider**
+
+Create a premium full-width hero slider.
+
+Features:
+- Multiple slides.
+- High-quality school photographs.
+- Captions.
+- Headlines.
+- Call-to-action buttons.
+- Automatic slideshow.
+- Manual navigation.
+- Mobile optimization.
+
+The admin can upload, edit, reorder, and delete slides.
+
+**F. Principal's Welcome Message**
+
+Display the principal's photo, name, designation, and message.
+
+Initial principal:
+Gyanendra Bahadur Karki.
+
+Allow the principal's name, image, and message to be changed through the admin panel.
+
+**G. About Our School**
+
+Show:
+- Introduction.
+- School history.
+- Vision.
+- Mission.
+- Objectives.
+- Educational philosophy.
+- School facilities.
+- Read More button.
+
+**H. Academic Programs**
+
+Show available academic levels and streams.
+
+Use the verified initial programs as configurable entries:
+- Nursery to Grade 10.
+- +2 Humanities.
+- +2 Management.
+- +2 Education.
+
+Do not assume additional streams are available.
+
+**I. Why Choose Our School**
+
+Create a section highlighting educational quality, experienced teachers, student development, extracurricular activities, infrastructure, and community participation.
+
+All claims and information must be editable and factually approved by the school.
+
+**J. School Statistics**
+
+Dynamic statistics:
+- Total students.
+- Total teachers.
+- Total staff.
+- Academic programs.
+- Graduates.
+- Years of service.
+
+Read statistics from Firebase.
+
+Never hardcode fake statistics.
+
+**K. Latest Notices**
+
+Show the latest five or six notices with publication dates, categories, and PDF attachments.
+
+**L. Events and Activities**
+
+Display:
+- Upcoming programs.
+- Sports events.
+- Cultural activities.
+- Educational tours.
+- Competitions.
+- Celebrations.
+- Parent-teacher meetings.
+
+**M. Photo and Video Gallery**
+
+Create attractive gallery previews.
+
+**N. Downloads**
+
+Display recently uploaded school documents.
+
+**O. Contact Section**
+
+Include:
+- Address.
+- Contact details.
+- Contact form.
+- Google Maps embed.
+- Directions link.
+
+**P. Footer**
+
+Include:
+- School logo.
+- School name.
+- Address.
+- Quick links.
+- Academic links.
+- Important notices.
+- Contact information.
+- Social media.
+- Copyright.
+- Privacy policy.
+
+Every homepage section must be dynamically configurable through the admin dashboard.
+
+---
+
+# 5. ABOUT SCHOOL MODULE
+
+Create separate public pages for:
+
+- Introduction.
+- School History.
+- Vision and Mission.
+- Objectives.
+- Principal's Message.
+- School Management Committee.
+- School Organizational Structure.
+- Teachers and Staff.
+- Infrastructure.
+- Facilities.
+- Achievements.
+- Annual Reports.
+
+Build a visual content editor so administrators can update all these pages without touching source code.
+
+Support:
+- Headings.
+- Paragraphs.
+- Images.
+- Tables.
+- PDF attachments.
+- Embedded videos.
+- Links.
+
+---
+
+# 6. ACADEMIC MANAGEMENT
+
+Build a complete academic information system.
+
+Support:
+- Academic sessions.
+- Nursery.
+- Kindergarten.
+- Grades 1–10.
+- Grades 11–12.
+- Sections.
+- Subjects.
+- Academic streams.
+- Curriculum information.
+- Class routines.
+- Examination routines.
+- Academic calendars.
+- Teaching resources.
+- Syllabus downloads.
+
+Make academic levels and streams configurable.
+
+Support Nepal's educational structure and NEB-related examination information.
+
+---
+
+# 7. STUDENT MANAGEMENT SYSTEM
+
+Build a comprehensive student database.
+
+### Student registration
+
+Fields:
+- Admission number.
+- Student ID.
+- Full name.
+- Nepali name.
+- Gender.
+- Date of birth.
+- Date of birth in BS.
+- Photograph.
+- Address.
+- Municipality.
+- Ward.
+- District.
+- Province.
+- Parent or guardian name.
+- Parent contact.
+- Emergency contact.
+- Admission date.
+- Academic session.
+- Grade.
+- Section.
+- Roll number.
+- Previous school.
+- Enrollment status.
+
+### Functions
+
+- Add student.
+- Edit student.
+- Archive student.
+- Search students.
+- Filter students.
+- View student profile.
+- Assign classes.
+- Promote students.
+- Transfer students.
+- Import student data through Excel/CSV.
+- Export student lists.
+- Print student profiles.
+- Generate student ID cards.
+
+Provide a detailed individual student profile.
+
+Restrict sensitive student data to authorized users.
+
+---
+
+# 8. TEACHER AND STAFF MANAGEMENT
+
+Build separate teacher and staff directories.
+
+Store:
+- Name.
+- Photograph.
+- Designation.
+- Subject specialization.
+- Qualification.
+- Experience.
+- Contact information.
+- Email.
+- Appointment date.
+- Department.
+- Employment status.
+- Assigned classes.
+
+Include:
+- Teacher profiles.
+- Staff profiles.
+- Teacher directory.
+- Teacher assignment.
+- Staff reports.
+- Printable staff lists.
+
+Allow administrators to control which information appears publicly.
+
+---
+
+# 9. ATTENDANCE MANAGEMENT
+
+Build a complete attendance system.
+
+### Student attendance
+- Daily attendance.
+- Class-wise attendance.
+- Section-wise attendance.
+- Present.
+- Absent.
+- Late.
+- Leave.
+
+### Teacher attendance
+- Daily attendance.
+- Leave records.
+- Attendance reports.
+
+### Reports
+- Daily reports.
+- Weekly reports.
+- Monthly reports.
+- Individual attendance.
+- Class attendance percentage.
+
+Teachers should only be able to manage attendance for their assigned classes unless given additional permissions.
+
+---
+
+# 10. EXAMINATION AND RESULT MANAGEMENT
+
+Develop a complete examination module.
+
+Support:
+- First terminal examination.
+- Second terminal examination.
+- Third terminal examination.
+- Final examination.
+- SEE-related information.
+- Grade 11 examinations.
+- Grade 12 examinations.
+- Other school-defined assessments.
+
+Allow the school to configure examination types.
+
+### Marks management
+
+Store:
+- Student.
+- Symbol number.
+- Grade.
+- Section.
+- Subject.
+- Full marks.
+- Pass marks.
+- Obtained marks.
+- Grade.
+- GPA.
+- Remarks.
+
+### Result functionality
+
+- Enter marks manually.
+- Import marks using Excel.
+- Calculate totals.
+- Calculate percentages.
+- Calculate GPA according to configured grading rules.
+- Generate report cards.
+- Generate marksheets.
+- Publish results.
+- Unpublish results.
+- Print results.
+- Download PDF.
+
+### Public result portal
+
+Students can check their published results using:
+- Examination.
+- Academic session.
+- Grade.
+- Symbol number.
+- Additional identity verification where required.
+
+Never expose private student data through public database queries.
+
+---
+
+# 11. ONLINE ADMISSION SYSTEM
+
+Create a professional online admission portal.
+
+Features:
+- Admission announcements.
+- Admission eligibility.
+- Available grades.
+- Academic streams.
+- Application forms.
+- Student information.
+- Guardian information.
+- Previous academic details.
+- Document uploads.
+- Photograph uploads.
+- Application number generation.
+- Application status tracking.
+
+Application statuses:
+- Submitted.
+- Under Review.
+- Pending Documents.
+- Approved.
+- Rejected.
+
+Admin can:
+- View applications.
+- Search applicants.
+- Filter applications.
+- Verify information.
+- Download documents.
+- Approve or reject.
+- Export applications.
+- Print application forms.
+
+---
+
+# 12. NOTICE MANAGEMENT SYSTEM
+
+Build a complete notice publication platform.
+
+Notice categories:
+- General Notices.
+- Admission Notices.
+- Examination Notices.
+- Result Notices.
+- Holiday Notices.
+- Scholarship Notices.
+- Vacancy Notices.
+- Parent Notices.
+- Meeting Notices.
+- Events.
+- Government Notices.
+- Other Notices.
+
+Features:
+- Create notices.
+- Edit notices.
+- Delete or archive notices.
+- Upload PDFs.
+- Upload images.
+- Add publication date.
+- Schedule notices.
+- Set expiry dates.
+- Pin important notices.
+- Publish/unpublish.
+- Search and filter.
+
+Every notice must have a unique public URL.
+
+---
+
+# 13. FEES AND FINANCE MANAGEMENT
+
+Create an optional financial management module.
+
+Features:
+- Fee categories.
+- Student fee records.
+- Admission fees.
+- Monthly fees.
+- Examination fees.
+- Other charges.
+- Payments.
+- Outstanding dues.
+- Payment history.
+- Receipt generation.
+- Financial reports.
+
+Use Nepalese Rupees (NPR).
+
+Support manual payments and future integration with eSewa and Khalti.
+
+Do not claim successful digital payments without actual gateway verification.
+
+Restrict all financial records to authorized accounts personnel.
+
+---
+
+# 14. SCHOLARSHIP MANAGEMENT
+
+Features:
+- Scholarship categories.
+- Merit-based scholarships.
+- Need-based scholarships.
+- Scholarship announcements.
+- Application forms.
+- Eligibility criteria.
+- Application review.
+- Approval/rejection.
+- Scholarship records.
+- Scholarship reports.
+
+---
+
+# 15. SCHOOL EVENTS AND CALENDAR
+
+Build a school calendar.
+
+Features:
+- Academic calendar.
+- Holidays.
+- Examinations.
+- Events.
+- Meetings.
+- Competitions.
+- Cultural programs.
+- Sports.
+- Important dates.
+
+Support BS and AD dates.
+
+Allow administrators to create, update, and publish events.
+
+---
+
+# 16. GALLERY AND MEDIA LIBRARY
+
+Build a professional media management module.
+
+Features:
+- Multiple image uploads.
+- Video uploads where supported.
+- YouTube video embedding.
+- Albums.
+- Categories.
+- Captions.
+- Descriptions.
+- Featured images.
+- Reordering.
+- Publish/unpublish.
+- Delete.
+- Image compression.
+- Thumbnail generation.
+
+Store media in Firebase Storage.
+
+Store media metadata and references in Firestore.
+
+Provide a reusable media library.
+
+---
+
+# 17. DOWNLOAD CENTER
+
+Create a public document center.
+
+Categories:
+- Admission Forms.
+- School Forms.
+- Examination Documents.
+- Academic Calendar.
+- Class Routine.
+- Syllabus.
+- Notices.
+- Annual Reports.
+- Publications.
+- Other Documents.
+
+Support:
+- PDF.
+- DOC/DOCX.
+- XLS/XLSX.
+- Other approved document formats.
+
+Admin can upload, categorize, edit, publish, and delete documents.
+
+Use secure file access rules.
+
+---
+
+# 18. ADMIN DASHBOARD
+
+Create a completely separate admin interface at:
+
+/admin
+
+Design it as a premium professional dashboard.
+
+### Dashboard overview
+
+Display:
+- Total students.
+- Total teachers.
+- Total staff.
+- Total classes.
+- Total notices.
+- Admission applications.
+- Upcoming events.
+- Published results.
+- Recent activities.
+
+Use real Firestore data.
+
+### Admin sidebar navigation
+
+1. Dashboard.
+2. Website Overview.
+3. Homepage Builder.
+4. Website Settings.
+5. Navigation Manager.
+6. Slider Manager.
+7. Notice Manager.
+8. Page Manager.
+9. About School.
+10. Academic Management.
+11. Student Management.
+12. Teacher Management.
+13. Staff Management.
+14. Class Management.
+15. Subject Management.
+16. Attendance.
+17. Examination.
+18. Results.
+19. Admission Applications.
+20. Fee Management.
+21. Scholarship Management.
+22. Events and Calendar.
+23. Gallery.
+24. Downloads.
+25. School Management Committee.
+26. Contact Messages.
+27. Reports and Analytics.
+28. User Management.
+29. Role and Permission Management.
+30. Media Library.
+31. Language Management.
+32. SEO Management.
+33. Firebase Configuration Status.
+34. Audit Logs.
+35. Backup and Data Export.
+36. General Settings.
+
+All sections must be implemented as real functional modules.
+
+---
+
+# 19. NO-CODE WEBSITE BUILDER
+
+THIS IS A CRITICAL REQUIREMENT.
+
+Create an intuitive visual website management system.
+
+The school administrator must be able to control the public website without editing source code.
+
+Implement:
+
+### Homepage Builder
+
+- Add homepage sections.
+- Edit sections.
+- Delete sections.
+- Reorder sections.
+- Hide sections.
+- Show sections.
+- Change headings.
+- Change descriptions.
+- Upload images.
+- Add buttons.
+- Change button links.
+- Change section backgrounds.
+- Configure layouts.
+
+### Page Builder
+
+Allow administrators to:
+- Create pages.
+- Edit pages.
+- Delete pages.
+- Duplicate pages.
+- Create subpages.
+- Add images.
+- Add documents.
+- Add tables.
+- Add content blocks.
+- Change page order.
+- Publish or unpublish pages.
+
+### Navigation Builder
+
+Allow complete menu management.
+
+### Theme Customization
+
+Allow administrators to change:
+- Primary color.
+- Secondary color.
+- Accent color.
+- Typography.
+- Logo.
+- Favicon.
+- Header layout.
+- Footer layout.
+
+### Live Preview
+
+Provide a preview mode before publishing changes.
+
+IMPORTANT:
+Changes made in the admin dashboard must actually update the public website through Firestore.
+
+Do not create decorative controls that do not save data.
+
+---
+
+# 20. ROLE-BASED ACCESS CONTROL
+
+Create a robust permission system.
+
+Initial roles:
+
+### Super Administrator
+Full system access.
+
+### Principal
+Academic management, student oversight, teachers, results, reports, notices, and administrative oversight.
+
+### School Administrator
+General administration and website management.
+
+### Teacher
+Assigned classes, attendance, marks, and student academic information.
+
+### Accountant
+Financial management and payment records.
+
+### Examination Controller
+Examination schedules, marks, and result publication.
+
+### Content Editor
+Pages, homepage, notices, slider, events, and gallery.
+
+### Department/Section Head
+Management of assigned academic departments.
+
+Allow Super Admin to:
+- Create users.
+- Edit users.
+- Deactivate users.
+- Create custom roles.
+- Configure individual permissions.
+- Restrict access to modules.
+- Review activity logs.
+
+Never rely only on frontend route protection. Enforce permissions using Firestore Security Rules and secure server-side operations.
+
+---
+
+# 21. NEPAL-SPECIFIC FEATURES
+
+Make the application genuinely suitable for schools in Nepal.
+
+### Language
+- English.
+- Nepali.
+- Nepali Unicode.
+- Noto Sans Devanagari.
+
+### Calendar
+- Bikram Sambat (BS).
+- Gregorian calendar (AD).
+- Accurate conversion using a reliable library or verified conversion dataset.
+
+### Location structure
+- Province.
+- District.
+- Municipality.
+- Ward.
+
+### Currency
+- NPR.
+- Nepalese number formatting.
+
+### Education
+- Nursery.
+- Basic Education.
+- Secondary Education.
+- Grades 11 and 12.
+- NEB examinations.
+- SEE information.
+- Nepal-specific grading configuration.
+
+### Printable documents
+Support:
+- Nepali language.
+- English language.
+- School letterhead.
+- Official document layouts.
+- Printable marksheets.
+- Admission forms.
+- ID cards.
+- Certificates.
+- Attendance sheets.
+- Fee receipts.
+
+---
+
+# 22. STUDENT AND PARENT PORTAL
+
+Create separate login portals for students and parents.
+
+### Student portal
+
+Students can:
+- View profile.
+- View notices.
+- View published results.
+- View attendance.
+- View class routine.
+- Download documents.
+- View academic information.
+
+### Parent portal
+
+Parents can:
+- View linked student profiles.
+- Check attendance.
+- View published results.
+- View school notices.
+- View events.
+- View fee information where authorized.
+
+One parent account may be linked to multiple children.
+
+Never allow students or parents to modify official school records.
+
+---
+
+# 23. NOTIFICATIONS
+
+Implement an extensible notification system.
+
+Notification types:
+- New notices.
+- Admission updates.
+- Examination announcements.
+- Result publication.
+- School events.
+- Important administrative notifications.
+
+Use in-app notifications initially.
+
+Firebase Cloud Messaging can be added for browser push notifications when permissions and configuration are available.
+
+---
+
+# 24. SECURITY AND DATA PROTECTION
+
+Security is mandatory.
+
+Implement:
+
+- Firebase Authentication.
+- Role-based access control.
+- Firestore Security Rules.
+- Firebase Storage Security Rules.
+- Input validation.
+- File type validation.
+- File size limits.
+- Protected routes.
+- Secure server-side operations.
+- Audit logs.
+- Rate limiting where required.
+- Secure password reset.
+- Session management.
+- Data export.
+- Backup procedures.
+
+Never expose private student records, parent information, financial records, passwords, or confidential documents publicly.
+
+Create restrictive default security rules.
+
+Do not deploy with open Firestore or Storage rules.
+
+Test security rules using Firebase Emulator Suite.
+
+Do not create a default public administrator account with a hardcoded password.
+
+Create a secure first-admin setup procedure and document it.
+
+---
+
+# 25. FIREBASE DATABASE ARCHITECTURE
+
+Design a well-organized Firestore database.
+
+Suggested collections:
+
+- schoolSettings
+- homepageSections
+- navigation
+- pages
+- sliders
+- notices
+- academicSessions
+- classes
+- sections
+- subjects
+- students
+- parents
+- teachers
+- staff
+- attendance
+- examinations
+- marks
+- results
+- admissions
+- feeCategories
+- feeRecords
+- payments
+- scholarships
+- events
+- galleryAlbums
+- media
+- downloads
+- messages
+- users
+- roles
+- permissions
+- notifications
+- activityLogs
+
+Create:
+- Proper document IDs.
+- Consistent timestamps.
+- Type definitions.
+- Data validation.
+- Query indexes.
+- Pagination.
+- Database security rules.
+
+Avoid oversized documents and unnecessary duplicated data.
+
+Use Firebase Storage for files rather than storing binary files inside Firestore.
+
+---
+
+# 26. REPORTING AND ANALYTICS
+
+Build professional reporting tools.
+
+Reports:
+- Student enrollment.
+- Grade-wise students.
+- Gender-wise student statistics.
+- Teacher statistics.
+- Attendance.
+- Examination results.
+- Admission applications.
+- Fee collection.
+- Outstanding fees.
+- Scholarship records.
+- Academic performance.
+
+Allow:
+- Date filters.
+- Academic session filters.
+- Class filters.
+- PDF export.
+- Excel export.
+- Print reports.
+
+Use actual data only.
+
+---
+
+# 27. SEO AND PERFORMANCE
+
+Implement:
+- SEO-friendly URLs.
+- Meta titles.
+- Meta descriptions.
+- Open Graph tags.
+- Sitemap.
+- Robots.txt.
+- Optimized images.
+- Lazy loading.
+- Responsive images.
+- Accessibility.
+- Good Core Web Vitals.
+- Search engine friendly page structure.
+
+Make public pages indexable while preventing private portals and administrative pages from being indexed.
+
+---
+
+# 28. MOBILE RESPONSIVENESS
+
+The entire application must work perfectly on:
+
+- Desktop computers.
+- Laptops.
+- Tablets.
+- Android phones.
+- iPhones.
+
+Admin dashboard must also be mobile-friendly.
+
+Create a responsive sidebar, mobile navigation, responsive tables, and touch-friendly forms.
+
+---
+
+# 29. DEVELOPMENT WORKFLOW
+
+Do not attempt to generate an enormous system as disconnected mockup pages.
+
+Build the actual project progressively while maintaining a consistent architecture.
+
+### Phase 1 – Project Foundation
+- Initialize application.
+- Configure TypeScript.
+- Configure Firebase.
+- Create Firestore.
+- Configure Authentication.
+- Create security rules.
+- Build application layouts.
+
+### Phase 2 – Public Website
+- Homepage.
+- About.
+- Academics.
+- Teachers.
+- Notices.
+- Admissions.
+- Results.
+- Gallery.
+- Downloads.
+- Contact.
+
+### Phase 3 – Admin Dashboard
+- Dashboard.
+- Website builder.
+- Notice management.
+- Page management.
+- Media management.
+- School settings.
+- User and permission management.
+
+### Phase 4 – School Management
+- Student management.
+- Teacher management.
+- Staff management.
+- Classes.
+- Subjects.
+- Attendance.
+- Examination.
+- Results.
+- Admissions.
+- Fees.
+- Scholarships.
+
+### Phase 5 – Additional Features
+- Student portal.
+- Parent portal.
+- Reports.
+- Notifications.
+- Nepali language.
+- BS calendar.
+- PDF and Excel exports.
+
+### Phase 6 – Testing and Deployment
+- Test database operations.
+- Test authentication.
+- Test security rules.
+- Test every administrative module.
+- Test uploads.
+- Test mobile responsiveness.
+- Test public website.
+- Deploy application.
+- Document deployment.
+
+---
+
+# 30. CRITICAL IMPLEMENTATION RULES
+
+Follow these rules throughout development.
+
+1. Never build a frontend-only application.
+2. Never use fake database operations.
+3. Never create buttons that do nothing.
+4. Never use hardcoded sample records as actual school records.
+5. Never expose sensitive information.
+6. Never leave administrative modules as empty placeholders.
+7. Never use insecure public database rules.
+8. Never hardcode school content that should be editable.
+9. Every form must validate and save data.
+10. Every edit operation must update Firestore.
+11. Every delete operation must have permission checks and confirmation.
+12. Every uploaded file must be stored in Firebase Storage.
+13. Every public page must retrieve its content from the database.
+14. Every admin module must be connected to real backend operations.
+15. Every role must have correctly enforced permissions.
+
+If a requested service requires external credentials, billing, or manual configuration, clearly identify the requirement and implement the integration-ready architecture.
+
+Do not claim a service is connected until it has actually been configured and tested.
+
+---
+
+# 31. FINAL DELIVERABLES
+
+Deliver the following:
+
+1. Complete public school website.
+2. Complete administrative dashboard.
+3. Fully connected Firebase backend.
+4. Firestore database architecture.
+5. Firebase Authentication.
+6. Firebase Storage.
+7. Firestore and Storage Security Rules.
+8. Role-based permission system.
+9. Student management system.
+10. Teacher and staff management.
+11. Attendance management.
+12. Examination and results system.
+13. Online admission portal.
+14. Website content management system.
+15. Homepage builder.
+16. Gallery and downloads.
+17. Parent and student portals.
+18. Nepal-specific academic features.
+19. PDF and Excel export.
+20. Deployment configuration.
+21. Technical documentation.
+22. Administrator user guide.
+23. Backup and recovery documentation.
+
+---
+
+# 32. FINAL QUALITY REQUIREMENT
+
+The final result must be comparable to a professionally developed commercial school management platform.
+
+The public website must be visually excellent.
+
+The admin dashboard must be powerful but simple enough for non-technical school employees.
+
+The school should be able to manage almost every website feature and school operation without hiring a programmer for routine work.
+
+The application must be secure, scalable, maintainable, and production-ready.
+
+## FIRST ACTION
+
+Start by planning the architecture and creating the complete responsive public website design together with the admin dashboard structure.
+
+Then connect Firebase and implement the actual backend functionality.
+
+Build the application in working stages, not merely as a visual demonstration.
+
+After each stage:
+- Check for errors.
+- Test functionality.
+- Verify Firebase integration.
+- Fix broken features.
+- Preserve existing working features.
+
+Do not stop after the first homepage.
+
+Continue until the complete requested application is implemented.
+
+If the context window or implementation capacity is limited, maintain a clear implementation checklist and continue from the unfinished modules without rebuilding completed work.
+
+The ultimate goal is to give Triveni Secondary School, Katari-4, Udayapur, a complete, modern digital school ecosystem that can be managed independently by its administration.

@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-forest-950: #0A2E1A;
+  --color-forest-900: #14532D;
+  --color-forest-800: #166534;
+  --color-forest-700: #15803D;
+  --color-forest-100: #DCFCE7;
+  --color-forest-50: #F0FDF4;
+  --color-gold-700: #A16207;
+  --color-gold-600: #CA8A04;
+  --color-gold-500: #EAB308;
+  --color-gold-100: #FEF9C3;
+  --color-navy-900: #0F172A;
+}
+
+:root {
+  --school-primary: #14532D;
+  --school-secondary: #FFFFFF;
+  --school-accent: #CA8A04;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-nepali {
+  font-family: "Noto Sans Devanagari", var(--font-sans);
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-notice-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-notice-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-notice-marquee {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

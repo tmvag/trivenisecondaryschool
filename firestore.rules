@@ -1,0 +1,367 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Helper Primitives
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapSuperAdmin() {
+      return isVerified() && request.auth.token.email == 'filestore.bib@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return isVerified() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return isBootstrapSuperAdmin()
+        ? 'super_admin'
+        : (hasUserDoc() && userData().active == true ? userData().role : 'guest');
+    }
+
+    function hasAnyRole(allowedRoles) {
+      return isVerified() && (isBootstrapSuperAdmin() || (hasUserDoc() && userData().active == true && userData().role in allowedRoles));
+    }
+
+    function isSuperAdmin() {
+      return isBootstrapSuperAdmin() || hasAnyRole(['super_admin']);
+    }
+
+    function isSchoolAdmin() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin']);
+    }
+
+    function isContentEditor() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin', 'content_editor']);
+    }
+
+    function isAcademicStaff() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin', 'teacher', 'dept_head', 'exam_controller']);
+    }
+
+    function isExamStaff() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin', 'exam_controller', 'teacher']);
+    }
+
+    function isAccountant() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin', 'accountant']);
+    }
+
+    function isStaffMember() {
+      return hasAnyRole(['super_admin', 'principal', 'school_admin', 'teacher', 'accountant', 'exam_controller', 'content_editor', 'dept_head']);
+    }
+
+    function strOk(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // ---------------------------------------------------------
+    // Public Website Configuration & Content
+    // ---------------------------------------------------------
+    match /test/{docId} {
+      allow read: if isValidId(docId) && docId == 'connection';
+      allow write: if false;
+    }
+
+    match /schoolSettings/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if true;
+      allow create, update: if isValidId(docId) && isSchoolAdmin() && request.resource.data.keys().size() <= 60;
+      allow delete: if isValidId(docId) && isSuperAdmin();
+    }
+
+    match /navigation/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(itemId) && isContentEditor();
+    }
+
+    match /homepageSections/{sectionId} {
+      allow get: if isValidId(sectionId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(sectionId) && isContentEditor();
+    }
+
+    match /sliders/{slideId} {
+      allow get: if isValidId(slideId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(slideId) && isContentEditor();
+    }
+
+    match /programs/{programId} {
+      allow get: if isValidId(programId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(programId) && isSchoolAdmin();
+    }
+
+    match /pages/{pageId} {
+      allow get: if isValidId(pageId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(pageId) && isContentEditor();
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(noticeId) && isContentEditor();
+    }
+
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(eventId) && isContentEditor();
+    }
+
+    match /galleryAlbums/{albumId} {
+      allow get: if isValidId(albumId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(albumId) && isContentEditor();
+    }
+
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(mediaId) && isContentEditor();
+    }
+
+    match /downloads/{downloadId} {
+      allow get: if isValidId(downloadId) && (resource.data.published == true || isContentEditor());
+      allow list: if resource.data.published == true || isContentEditor();
+      allow create, update, delete: if isValidId(downloadId) && isContentEditor();
+    }
+
+    match /smc/{memberId} {
+      allow get: if isValidId(memberId) && (resource.data.isPublic == true || isSchoolAdmin());
+      allow list: if resource.data.isPublic == true || isSchoolAdmin();
+      allow create, update, delete: if isValidId(memberId) && isSchoolAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Teachers & Staff (publicly readable only when isPublic == true)
+    // ---------------------------------------------------------
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (resource.data.isPublic == true || isStaffMember());
+      allow list: if resource.data.isPublic == true || isStaffMember();
+      allow create, update, delete: if isValidId(teacherId) && isSchoolAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId) && (resource.data.isPublic == true || isStaffMember());
+      allow list: if resource.data.isPublic == true || isStaffMember();
+      allow create, update, delete: if isValidId(staffId) && isSchoolAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Users & RBAC Roles (strictly isolated, zero self-escalation)
+    // ---------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isSchoolAdmin() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isSchoolAdmin();
+      allow create: if isValidId(userId) && (
+        isSuperAdmin() ||
+        (
+          isVerified() &&
+          request.auth.uid == userId &&
+          request.resource.data.role == (isBootstrapSuperAdmin() ? 'super_admin' : 'student') &&
+          request.resource.data.active == true &&
+          strOk(request.resource.data.email, 150) &&
+          request.resource.data.email == request.auth.token.email &&
+          strOk(request.resource.data.displayName, 120)
+        )
+      );
+      allow update: if isValidId(userId) && (
+        isSuperAdmin() ||
+        (
+          isVerified() &&
+          request.auth.uid == userId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'updatedAt', 'photoUrl']) &&
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.active == resource.data.active
+        )
+      );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    match /roles/{roleId} {
+      allow get: if isValidId(roleId) && isStaffMember();
+      allow list: if isStaffMember();
+      allow create, update, delete: if isValidId(roleId) && isSuperAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Academics & School Management (PII strictly restricted)
+    // ---------------------------------------------------------
+    match /academicSessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(sessionId) && isSchoolAdmin();
+    }
+
+    match /classes/{classId} {
+      allow get: if isValidId(classId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(classId) && isSchoolAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow get: if isValidId(subjectId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(subjectId) && isSchoolAdmin();
+    }
+
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isAcademicStaff() ||
+        isAccountant() ||
+        (isVerified() && (resource.data.linkedUserId == request.auth.uid || resource.data.parentEmail == request.auth.token.email))
+      );
+      allow list: if isAcademicStaff() || isAccountant() || (
+        isVerified() && (resource.data.linkedUserId == request.auth.uid || resource.data.parentEmail == request.auth.token.email)
+      );
+      allow create, update: if isValidId(studentId) && isSchoolAdmin();
+      allow delete: if isValidId(studentId) && isSchoolAdmin();
+    }
+
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && (
+        isAcademicStaff() ||
+        (isVerified() && (resource.data.studentEmail == request.auth.token.email || resource.data.parentEmail == request.auth.token.email))
+      );
+      allow list: if isAcademicStaff() || (
+        isVerified() && (resource.data.studentEmail == request.auth.token.email || resource.data.parentEmail == request.auth.token.email)
+      );
+      allow create, update: if isValidId(recordId) && isAcademicStaff();
+      allow delete: if isValidId(recordId) && isSchoolAdmin();
+    }
+
+    match /examinations/{examId} {
+      allow get: if isValidId(examId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(examId) && isExamStaff();
+    }
+
+    match /marks/{markId} {
+      allow get: if isValidId(markId) && isExamStaff();
+      allow list: if isExamStaff();
+      allow create, update: if isValidId(markId) && isExamStaff();
+      allow delete: if isValidId(markId) && hasAnyRole(['super_admin', 'principal', 'school_admin', 'exam_controller']);
+    }
+
+    // Public published results ONLY (sanitized symbolNo lookup, no private contact PII)
+    match /results/{resultId} {
+      allow get: if isValidId(resultId) && (resource.data.published == true || isExamStaff());
+      allow list: if resource.data.published == true || isExamStaff();
+      allow create, update, delete: if isValidId(resultId) && hasAnyRole(['super_admin', 'principal', 'school_admin', 'exam_controller']);
+    }
+
+    // ---------------------------------------------------------
+    // Admissions (public submit + sanitized status tracker)
+    // ---------------------------------------------------------
+    match /admissions/{applicationId} {
+      allow get: if isValidId(applicationId) && isSchoolAdmin();
+      allow list: if isSchoolAdmin();
+      allow create: if isValidId(applicationId)
+        && strOk(request.resource.data.applicationNo, 40)
+        && strOk(request.resource.data.applicantName, 140)
+        && strOk(request.resource.data.applyingGrade, 50)
+        && strOk(request.resource.data.guardianName, 140)
+        && strOk(request.resource.data.guardianPhone, 40)
+        && request.resource.data.status == 'Submitted'
+        && request.resource.data.keys().size() <= 35;
+      allow update, delete: if isValidId(applicationId) && isSchoolAdmin();
+    }
+
+    // Exact-ID status lookup only (no list scraping)
+    match /admissionStatus/{applicationNo} {
+      allow get: if isValidId(applicationNo);
+      allow list: if isSchoolAdmin();
+      allow create: if isValidId(applicationNo)
+        && request.resource.data.keys().hasAll(['applicationNo', 'applicantName', 'applyingGrade', 'status'])
+        && request.resource.data.keys().hasOnly(['applicationNo', 'applicantName', 'applyingGrade', 'stream', 'status', 'remarks', 'updatedAt'])
+        && strOk(request.resource.data.applicationNo, 40)
+        && strOk(request.resource.data.applicantName, 140)
+        && request.resource.data.status == 'Submitted';
+      allow update, delete: if isValidId(applicationNo) && isSchoolAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Fees, Payments & Scholarships (restricted to accounts/admin)
+    // ---------------------------------------------------------
+    match /feeCategories/{catId} {
+      allow get: if isValidId(catId) && (isAccountant() || isStaffMember());
+      allow list: if isAccountant() || isStaffMember();
+      allow create, update, delete: if isValidId(catId) && isAccountant();
+    }
+
+    match /feeRecords/{recordId} {
+      allow get: if isValidId(recordId) && (
+        isAccountant() ||
+        (isVerified() && resource.data.parentEmail == request.auth.token.email)
+      );
+      allow list: if isAccountant() || (
+        isVerified() && resource.data.parentEmail == request.auth.token.email
+      );
+      allow create, update, delete: if isValidId(recordId) && isAccountant();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isAccountant();
+      allow list: if isAccountant();
+      allow create, update, delete: if isValidId(paymentId) && isAccountant();
+    }
+
+    match /scholarships/{scholarshipId} {
+      allow get: if isValidId(scholarshipId) && (resource.data.isPublic == true || isSchoolAdmin());
+      allow list: if resource.data.isPublic == true || isSchoolAdmin();
+      allow create, update, delete: if isValidId(scholarshipId) && isSchoolAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Contact Messages, Notifications, Audit Logs
+    // ---------------------------------------------------------
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && isSchoolAdmin();
+      allow list: if isSchoolAdmin();
+      allow create: if isValidId(messageId)
+        && strOk(request.resource.data.senderName, 120)
+        && strOk(request.resource.data.subject, 160)
+        && strOk(request.resource.data.message, 3000)
+        && request.resource.data.keys().size() <= 12;
+      allow update, delete: if isValidId(messageId) && isSchoolAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create, update, delete: if isValidId(notificationId) && isSchoolAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && isSchoolAdmin();
+      allow list: if isSchoolAdmin();
+      allow create: if isValidId(logId) && isStaffMember() && request.resource.data.keys().size() <= 15;
+      allow update: if false;
+      allow delete: if isValidId(logId) && isSuperAdmin();
+    }
+  }
+}
