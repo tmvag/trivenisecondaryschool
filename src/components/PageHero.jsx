@@ -6,7 +6,7 @@ export default function PageHero({ eyebrow, title, description, image }) {
   const site = useCmsCollection("siteSettings", [school])[0] || school;
   const heroImage = image || site.innerPageHeroImage || "/slideimages/assembly.png";
   return (
-    <section className="page-hero" style={{ "--page-hero-image": 'url("' + image + '")' }}>
+    <section className="page-hero" style={{ "--page-hero-image": 'url("' + heroImage + '")' }}>
       <div className="container page-hero__content">
         <div className="breadcrumbs"><Link to="/">Home</Link><span aria-hidden="true">/</span><span>{title}</span></div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
