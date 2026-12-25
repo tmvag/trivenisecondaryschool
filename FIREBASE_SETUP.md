@@ -40,10 +40,33 @@ The rules allow public visitors to read published website content, while creatin
 
 Do not create an open public sign-up page. Add additional staff accounts in Firebase Authentication and explicitly authorize each UID in the `admins` collection.
 
-## 5. Content collections
+## 5. Deploy with Firebase CLI
+
+Install the Firebase CLI, sign in, and select the project you created:
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use --add
+npm install
+npm run build
+firebase deploy --only hosting,firestore:rules,storage
+```
+
+The repository includes `firebase.json` with a single-page-app rewrite so React Router routes such as `/admin` work on Firebase Hosting. Set the six `VITE_FIREBASE_*` variables in your local `.env` and in the hosting build environment before building. Firebase Hosting does not automatically receive local `.env` values.
+
+## 6. Import the current website content
+
+After Firebase is configured and the first administrator is authorized, open `/admin`, sign in, and choose **Import current website content** on the dashboard. This copies the existing slides, faculties, teachers, notices, gallery albums, navigation and school profile into empty Firestore collections. Existing non-empty collections are left untouched. From then on, the public website reads published records from Firestore in real time.
+
+## 7. Content collections
 The dashboard creates and manages documents in these Firestore collections: `siteSettings`, `slides`, `programs`, `teachers`, `notices`, `galleryAlbums`, `documents`, `media`, `admissions`, `messages`, and `admins`.
 
 Media files are stored under `school-media/{category}/` in Firebase Storage. Their download URL and metadata are saved in the `media` collection.
 
-## Important integration note
-This release adds the secure admin workspace and Firebase-backed content/media management foundation. The existing public pages still have some legacy content imported from local source files (for example faculty profiles and the initial homepage content). To make every field editable from the dashboard, each public page/component must be migrated to read its matching Firestore collection and a one-time content migration must be completed. Do not delete the original local data until that migration is verified.
+## Important notes
+- Public website collections read documents whose `status` is `published`. Use the dashboard status selector to publish, draft or archive content.
+- Gallery albums need a `photos` array. Use Advanced JSON in the album editor to provide photo objects such as `{ "src": "FIREBASE_DOWNLOAD_URL", "alt": "School event", "title": "Annual event" }`.
+- Detailed faculty pages support fields such as `slug`, `objectives`, `subjects`, `practicalAreas` and `careers`; use Advanced JSON for those structured arrays.
+- The first administrator and additional administrator accounts must be created in Firebase Authentication and explicitly authorized in the `admins` collection. The browser dashboard intentionally has no public self-registration.
+- Keep `.env` private. Never commit Firebase service-account credentials or private server keys.
