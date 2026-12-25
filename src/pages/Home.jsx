@@ -6,7 +6,7 @@ import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Home() {
   const slides = useCmsCollection("slides", defaultSlides);
-  const galleryAlbums = useCmsCollection("galleryAlbums", defaultAlbums);
+  const galleryAlbums = useCmsCollection("galleryAlbums", defaultAlbums).filter((album) => Array.isArray(album.photos) && album.photos.length);
   const notices = useCmsCollection("notices", defaultNotices);
   const programs = useCmsCollection("programs", defaultPrograms);
   const site = useCmsCollection("siteSettings", [school])[0] || school;
