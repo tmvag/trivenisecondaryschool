@@ -31,6 +31,7 @@ function AlbumCard({ album, onOpen }) {
 }
 
 export default function Gallery() {
+  const galleryAlbums = useCmsCollection("galleryAlbums", defaultAlbums);
   const [viewer, setViewer] = useState(null);
   const [touchStart, setTouchStart] = useState(null);
   const currentPhoto = viewer ? viewer.album.photos[viewer.index] : null;
