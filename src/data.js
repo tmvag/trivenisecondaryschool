@@ -61,6 +61,41 @@ export const slides = [
   }
 ];
 
+// Add new albums at the TOP of this list so the newest collection appears first.
+export const galleryAlbums = [
+  {
+    id: "school-events",
+    category: "EVENTS & ACTIVITIES",
+    title: "School Events & Activities",
+    description: "Shared moments from school gatherings, assemblies and community life.",
+    photos: [
+      { src: "/slideimages/assembly.png", alt: "Students gathered for a school assembly", title: "School Assembly" },
+      { src: "/slideimages/mala.png", alt: "School community and cultural moment", title: "School Community" }
+    ]
+  },
+  {
+    id: "academic-programs",
+    category: "PROGRAMS & LEARNING",
+    title: "Academic Programs",
+    description: "A look inside the learning spaces and academic environment supporting our students.",
+    photos: [
+      { src: "/images/classroom.jpg", alt: "Classroom learning environment", title: "Classroom Learning" },
+      { src: "/images/library.jpg", alt: "School library and reading space", title: "Library & Reading" }
+    ]
+  },
+  {
+    id: "campus",
+    category: "CAMPUS & FACILITIES",
+    title: "Our Campus",
+    description: "Explore the school grounds, campus setting and spaces where learning happens.",
+    photos: [
+      { src: "/images/campus.jpg", alt: "Triveni Secondary School campus", title: "School Campus" },
+      { src: "/slideimages/gate.png", alt: "Entrance to the school campus", title: "School Entrance" },
+      { src: "/slideimages/arialview.png", alt: "Aerial view of the school", title: "Campus Overview" }
+    ]
+  }
+];
+
 // DEMO CONTENT: Replace or remove this sample before publishing real vacancies.
 export const notices = [
   {
