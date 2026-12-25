@@ -5,8 +5,12 @@ import useCmsCollection from "../hooks/useCmsCollection.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Home() {
+  const slides = useCmsCollection("slides", defaultSlides);
+  const galleryAlbums = useCmsCollection("galleryAlbums", defaultAlbums);
+  const notices = useCmsCollection("notices", defaultNotices);
+  const programs = useCmsCollection("programs", defaultPrograms);
   const [activeSlide, setActiveSlide] = useState(0);
-  const slide = slides[activeSlide];
+  const slide = slides[activeSlide] || slides[0];
   const newestAlbum = galleryAlbums[0];
   useEffect(() => {
     if (slides.length < 2) return undefined;
