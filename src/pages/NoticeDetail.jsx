@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
-import { notices } from "../data.js";
+import { notices as defaultNotices } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 import "./Notices.css";
 
 function attachmentUrl(notice) {
