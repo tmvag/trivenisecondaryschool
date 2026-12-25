@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { galleryAlbums, notices, programs, school, slides } from "../data.js";
+import { galleryAlbums as defaultAlbums, notices as defaultNotices, programs as defaultPrograms, school, slides as defaultSlides } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Home() {
