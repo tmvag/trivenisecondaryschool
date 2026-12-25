@@ -9,6 +9,7 @@ export default function Home() {
   const galleryAlbums = useCmsCollection("galleryAlbums", defaultAlbums);
   const notices = useCmsCollection("notices", defaultNotices);
   const programs = useCmsCollection("programs", defaultPrograms);
+  const site = useCmsCollection("siteSettings", [school])[0] || school;
   const [activeSlide, setActiveSlide] = useState(0);
   const slide = slides[activeSlide] || slides[0];
   const newestAlbum = galleryAlbums[0];
@@ -42,8 +43,8 @@ export default function Home() {
       </section>
 
       <section className="section"><div className="container principal-feature">
-        <div className="principal-feature__photo"><img src="/images/headteacher.png" alt={"Portrait of " + school.principal + ", Principal"} loading="lazy" /></div>
-        <div className="principal-feature__content"><p className="eyebrow eyebrow--gold">A MESSAGE FROM THE PRINCIPAL</p><h2>Welcome to a place where every learner matters.</h2><p>{school.principalMessage}</p><div className="principal-signature"><strong>{school.principal}</strong><span>{school.principalTitle}</span></div><Link className="button button--light" to="/principal">Read the principal's message</Link></div>
+        <div className="principal-feature__photo"><img src={site.principalPhoto || "/images/headteacher.png"} alt={"Portrait of " + site.principal + ", Principal"} loading="lazy" /></div>
+        <div className="principal-feature__content"><p className="eyebrow eyebrow--gold">A MESSAGE FROM THE PRINCIPAL</p><h2>Welcome to a place where every learner matters.</h2><p>{site.principalMessage}</p><div className="principal-signature"><strong>{site.principal}</strong><span>{site.principalTitle}</span></div><Link className="button button--light" to="/principal">Read the principal's message</Link></div>
       </div></section>
 
       <section className="fact-strip" aria-label="School information"><div className="container fact-strip__grid">
@@ -53,8 +54,8 @@ export default function Home() {
       </div></section>
 
       <section className="section"><div className="container split-layout">
-        <div className="image-frame image-frame--large"><img src="/slideimages/arialview.png" alt="Aerial view of Triveni Secondary School" loading="lazy" /><span className="image-frame__caption">Triveni Secondary School · Udayapur</span></div>
-        <div className="split-layout__content"><p className="eyebrow eyebrow--green">ABOUT OUR SCHOOL</p><h2 className="display-heading">Education rooted in our community.</h2><p>{school.description} Located in Tallo Katari, our school serves learners through school-level and higher-secondary education.</p><Link className="text-link" to="/about">Learn more about our school <span>→</span></Link></div>
+        <div className="image-frame image-frame--large"><img src={site.aboutImage || "/slideimages/arialview.png"} alt="Aerial view of Triveni Secondary School" loading="lazy" /><span className="image-frame__caption">Triveni Secondary School · Udayapur</span></div>
+        <div className="split-layout__content"><p className="eyebrow eyebrow--green">ABOUT OUR SCHOOL</p><h2 className="display-heading">Education rooted in our community.</h2><p>{site.description} Located in Tallo Katari, our school serves learners through school-level and higher-secondary education.</p><Link className="text-link" to="/about">Learn more about our school <span>→</span></Link></div>
       </div></section>
 
       <section className="section section--soft"><div className="container">
