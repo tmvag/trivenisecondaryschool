@@ -7,9 +7,23 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
     }
 
+    function isSchoolOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email == "tmvag.edu.np@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
     match /admins/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow create, update, delete: if isAdmin();
+      // Only the verified, designated school Google account can create its own first admin record.
+      allow create: if isAdmin() || (
+        isSchoolOwner(uid)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.active == true
+        && request.resource.data.role == "admin"
+      );
+      allow update, delete: if isAdmin();
     }
 
     match /messages/{documentId} {
