@@ -12,6 +12,14 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /messages/{documentId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'message', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() > 3 && request.resource.data.email.size() <= 160
+        && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 3000;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /{collectionName}/{documentId} {
       allow read: if isAdmin() || (collectionName != 'messages' && collectionName != 'admins'
         && (resource.data.status == 'published' || resource.data.status == null));
