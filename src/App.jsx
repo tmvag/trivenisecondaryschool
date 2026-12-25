@@ -12,6 +12,7 @@ import NoticeDetail from "./pages/NoticeDetail.jsx";
 import Gallery from "./pages/Gallery.jsx";
 import Admissions from "./pages/Admissions.jsx";
 import Contact from "./pages/Contact.jsx";
+import Documents from "./pages/Documents.jsx";
 import AdminPanel from "./pages/AdminPanel.jsx";
 import { school } from "./data.js";
 
@@ -40,6 +41,7 @@ function PublicWebsite() {
     <Route path="/notices" element={<Notices />} />
     <Route path="/notices/:noticeId" element={<NoticeDetail />} />
     <Route path="/gallery" element={<Gallery />} />
+    <Route path="/documents" element={<Documents />} />
     <Route path="/admissions" element={<Admissions />} />
     <Route path="/contact" element={<Contact />} />
     <Route path="*" element={<NotFound />} />
