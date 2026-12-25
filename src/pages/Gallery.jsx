@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { galleryAlbums } from "../data.js";
+import { galleryAlbums as defaultAlbums } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 
 function AlbumCard({ album, onOpen }) {
   const [active, setActive] = useState(0);
