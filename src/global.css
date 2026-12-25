@@ -194,3 +194,12 @@
 @media(max-width:900px){.album-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.album-grid{grid-template-columns:1fr;gap:17px}.album-card__visual{height:220px}.album-card__content{padding:18px}.album-card__description{min-height:0}.album-viewer{padding:9px}.album-viewer__panel{max-height:calc(100vh - 18px);border-radius:9px}.album-viewer__top{padding:12px}.album-viewer__stage>img{max-height:calc(100vh - 210px)}.album-viewer__nav{width:36px;height:46px}.album-viewer__bottom{align-items:flex-start;flex-direction:column;gap:10px;padding:12px}.album-viewer__thumbs{max-width:100%;width:100%}}
 @media(prefers-reduced-motion:reduce){.album-card,.album-card__arrow,.album-card__link b{transition:none!important}.album-card:hover{transform:none}.album-card__visual img{animation:none}}
+
+
+/* High-visibility solid red latest-notice banner */
+.notice-ticker{border-bottom:2px solid #7f1717;background:#b91c1c;color:#fff}
+.notice-ticker__label{color:#fff;background:#7f1717;border-right:1px solid rgba(255,255,255,.22)}
+.notice-ticker__item{color:#fff}
+.notice-ticker__item span{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.notice-ticker__item:hover{color:#fff}
+@media(max-width:520px){.notice-ticker{background:#b91c1c}}
