@@ -174,21 +174,53 @@ export default function AdminPanel() {
 
   const filtered = useMemo(()=>records.filter(item=>JSON.stringify(item).toLowerCase().includes(search.toLowerCase())),[records,search]);
   const totalItems = Object.values(allCounts).reduce((sum,n)=>sum+n,0);
-  async function importStarterContent() {
-    if(!window.confirm("Import the current website content into Firebase? Existing collections will be left unchanged."))return;
+  async function syncCodeContent(showResult = true) {
+    if(!user)return;
     setSeedBusy(true);
     try {
+      // Import every code-defined item that is not already represented in Firebase.
+      // Existing Firebase records are never overwritten, so admin edits remain safe.
       const starter = { slides, programs:faculties, teachers, notices, galleryAlbums, navigation };
+      let added = 0;
       for (const [name,items] of Object.entries(starter)) {
         const existing = await getDocs(collection(db,name));
-        if (existing.empty) for (const [index,item] of items.entries()) await addDoc(collection(db,name),{...item,...(name==="navigation"?{order:index}:{}),status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        const current = existing.docs.map(item=>({id:item.id,...item.data()}));
+        const identity = (item) => {
+          if(item.slug)return "slug:"+String(item.slug).trim().toLowerCase();
+          if(item.profileId!==undefined && item.profileId!==null)return "profile:"+String(item.profileId);
+          const label=item.title||item.name||item.label||item.to||"";
+          return "label:"+String(label).trim().toLowerCase().replace(/\\s+/g," ");
+        };
+        const known = new Set(current.map(identity));
+        for (const [index,item] of items.entries()) {
+          const key=identity(item);
+          if(!key || known.has(key))continue;
+          await addDoc(collection(db,name),{...item,...(name==="navigation"?{order:index}:{}),status:"published",createdAt:serverTimestamp(),createdBy:user.uid,source:"website-code"});
+          known.add(key);
+          added++;
+        }
       }
       const settings = await getDocs(collection(db,"siteSettings"));
-      if(settings.empty) await setDoc(doc(db,"siteSettings","main"),{...school,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
-      setNotice("Starter content imported. Public pages will now use Firebase content and can be managed here.");
-    } catch(err) { setNotice("Import failed: "+err.message); }
+      if(settings.empty) {
+        await setDoc(doc(db,"siteSettings","main"),{...school,status:"published",createdAt:serverTimestamp(),createdBy:user.uid,source:"website-code"});
+        added++;
+      }
+      if(showResult)setNotice(added ? added+" existing website information item(s) synchronized to the admin panel. Previously saved Firebase content was kept." : "All code-based website information is already available in the admin panel. Nothing needed to be re-entered.");
+    } catch(err) { if(showResult)setNotice("Content sync failed: "+err.message); }
     finally { setSeedBusy(false); }
   }
+
+  async function importStarterContent() {
+    if(!window.confirm("Sync all existing website code data into the admin panel? Existing Firebase records and admin edits will be preserved."))return;
+    await syncCodeContent(true);
+  }
+
+  useEffect(()=>{
+    if(!authorized || !user)return;
+    // Automatically make the current website's pre-existing code content editable
+    // the first time an administrator opens the panel, and fill any later missing items.
+    syncCodeContent(false);
+  },[authorized,user?.uid]);
 
   async function saveRecord(value) {
     setSaving(true);
