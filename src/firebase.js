@@ -3,23 +3,21 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-const requiredKeys = ["VITE_FIREBASE_API_KEY", "VITE_FIREBASE_AUTH_DOMAIN", "VITE_FIREBASE_PROJECT_ID", "VITE_FIREBASE_STORAGE_BUCKET", "VITE_FIREBASE_APP_ID"];
-const missingKeys = requiredKeys.filter((key) => !import.meta.env[key]);
+// Firebase Web App configuration for the Triveni Secondary School project.
+// These are public client configuration values; access is protected by Firebase rules.
+const firebaseConfig = {
+  apiKey: "AIzaSyAcR-oWNr9ul5CL8QibfFDH4irNRySeF_s",
+  authDomain: "school-6c401.firebaseapp.com",
+  projectId: "school-6c401",
+  storageBucket: "school-6c401.firebasestorage.app",
+  messagingSenderId: "559316531287",
+  appId: "1:559316531287:web:9aff4925cd5c117cb64b12"
+};
 
-let app = null;
-if (!missingKeys.length) {
-  app = initializeApp({
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID
-  });
-}
+const app = initializeApp(firebaseConfig);
 
-export const firebaseReady = Boolean(app);
-export const firebaseMissingKeys = missingKeys;
-export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-export const storage = app ? getStorage(app) : null;
+export const firebaseReady = true;
+export const firebaseMissingKeys = [];
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const storage = getStorage(app);
