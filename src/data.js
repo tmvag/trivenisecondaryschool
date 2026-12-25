@@ -31,9 +31,34 @@ export const programs = [
 ];
 
 export const slides = [
-  { image: "/images/campus.jpg", eyebrow: "WELCOME TO TRIVENI", title: "Learning Today,", highlight: "Leading Tomorrow.", description: "A welcoming learning community focused on knowledge, practical skills and the growth of every student." },
-  { image: "/images/classroom.jpg", eyebrow: "LEARN WITH PURPOSE", title: "Building Knowledge,", highlight: "Creating Possibilities.", description: "A supportive environment where curiosity, discipline and active learning help students move forward." },
-  { image: "/images/library.jpg", eyebrow: "DISCOVER AND GROW", title: "A Foundation for", highlight: "Lifelong Learning.", description: "Encouraging students to read, explore new ideas and develop confidence for the future." }
+  {
+    image: "/slideimages/arialview.png",
+    eyebrow: "WELCOME TO TRIVENI SECONDARY SCHOOL",
+    title: "Learning Today,",
+    highlight: "Leading Tomorrow.",
+    description: "A welcoming learning community where knowledge, practical skills and strong values prepare every student for a brighter future."
+  },
+  {
+    image: "/slideimages/assembly.png",
+    eyebrow: "OUR SCHOOL COMMUNITY",
+    title: "Together We Learn,",
+    highlight: "Together We Grow.",
+    description: "Building confidence, discipline and a spirit of teamwork through shared experiences and active participation."
+  },
+  {
+    image: "/slideimages/gate.png",
+    eyebrow: "WELCOME TO OUR CAMPUS",
+    title: "A Gateway to",
+    highlight: "New Possibilities.",
+    description: "Step into a supportive environment that encourages curiosity, personal growth and lifelong learning."
+  },
+  {
+    image: "/slideimages/mala.png",
+    eyebrow: "ROOTED IN VALUES",
+    title: "Tradition, Knowledge",
+    highlight: "and Progress.",
+    description: "Honouring our school community and values while inspiring learners to shape a responsible and successful future."
+  }
 ];
 
 // DEMO CONTENT: Replace or remove this sample before publishing real vacancies.
