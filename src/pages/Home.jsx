@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { galleryImages, notices, programs, school, slides } from "../data.js";
+import { galleryAlbums, notices, programs, school, slides } from "../data.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 
 export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const slide = slides[activeSlide];
+  const newestAlbum = galleryAlbums[0];
   useEffect(() => {
     if (slides.length < 2) return undefined;
     const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % slides.length), 6000);
@@ -62,7 +63,11 @@ export default function Home() {
 
       <section className="section"><div className="container">
         <SectionHeading eyebrow="CAMPUS MOMENTS" title="A glimpse of school life" description="Explore the spaces that support learning and discovery." />
-        <div className="home-gallery">{galleryImages.slice(0, 3).map((image) => <Link className="home-gallery__item" to="/gallery" key={image.src}><img src={image.src} alt={image.alt} loading="lazy" /><span>{image.title} <b>↗</b></span></Link>)}</div>
+        {newestAlbum ? <>
+          <div className="split-layout__content"><p className="eyebrow eyebrow--green">{newestAlbum.category}</p><h3>{newestAlbum.title}</h3><p>{newestAlbum.description}</p></div>
+          <div className="home-gallery">{newestAlbum.photos.slice(0, 3).map((photo) => <Link className="home-gallery__item" to="/gallery" key={photo.src}><img src={photo.src} alt={photo.alt} loading="lazy" /><span>{photo.title} <b>↗</b></span></Link>)}</div>
+        </> : <p>New school moments will appear here when a gallery album is added.</p>}
+        <div className="section-action"><Link className="text-link" to="/gallery">View all gallery albums <span>→</span></Link></div>
       </div></section>
 
       <section className="cta-band"><div className="container cta-band__inner"><div><p className="eyebrow eyebrow--gold">YOUR NEXT STEP STARTS HERE</p><h2>Become part of our learning community.</h2><p>Contact the school for current admission details and guidance.</p></div><Link className="button button--gold" to="/admissions">Admission information <span>↗</span></Link></div></section>
