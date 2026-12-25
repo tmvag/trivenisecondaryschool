@@ -61,3 +61,12 @@
 .admin-editor__actions{position:sticky;bottom:-28px;margin:18px -28px -28px;padding:16px 28px;background:#fff;border-top:1px solid #edf1ee}
 .admin-toast{border-color:#cfe9d7;background:#f0fbf3;color:#176b40;border-radius:12px}
 @media(max-width:700px){.admin-editor__head{top:-20px;margin:-20px -18px 0;padding:19px 18px 14px}.admin-editor__mode{top:85px}.admin-editor-group{padding:13px}.admin-editor__fields{grid-template-columns:1fr}.admin-editor__fields label.wide{grid-column:auto}.admin-editor__actions{bottom:-20px;margin:14px -18px -20px;padding:13px 18px}}
+
+
+/* Local-device upload controls inside content editors */
+.admin-local-upload{border:1px dashed #8bc9a1!important;background:linear-gradient(135deg,#f2fbf5,#f5f8ff)!important}
+.admin-local-upload>p{margin:0 0 13px;color:#718579;font-size:11px;line-height:1.6}
+.admin-local-upload__picker{display:inline-flex!important;position:relative;align-items:center;justify-content:center;min-height:42px;padding:0 17px;border-radius:10px;color:#fff!important;background:linear-gradient(110deg,#087447,#0b9259);font-size:11px!important;font-weight:850!important;cursor:pointer}
+.admin-local-upload__picker:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.admin-local-upload__picker input{position:absolute;width:1px!important;height:1px!important;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.admin-local-upload>small{display:block;margin-top:10px;color:#668574;font-size:10px}
