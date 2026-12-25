@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { navigation, notices, school } from "../data.js";
+import { navigation, notices as defaultNotices, school } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 
 function Brand({ footer = false }) {
   return (
@@ -44,6 +45,7 @@ function noticeTimestamp(notice) {
 }
 
 function LatestNotice() {
+  const notices = useCmsCollection("notices", defaultNotices);
   const latestNotice = [...notices].sort((a, b) => noticeTimestamp(b) - noticeTimestamp(a))[0];
   const [popupOpen, setPopupOpen] = useState(Boolean(latestNotice));
 
