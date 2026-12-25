@@ -1,6 +1,10 @@
 import { Link } from "react-router-dom";
+import { school } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 
-export default function PageHero({ eyebrow, title, description, image = "/slideimages/assembly.png" }) {
+export default function PageHero({ eyebrow, title, description, image }) {
+  const site = useCmsCollection("siteSettings", [school])[0] || school;
+  const heroImage = image || site.innerPageHeroImage || "/slideimages/assembly.png";
   return (
     <section className="page-hero" style={{ "--page-hero-image": 'url("' + image + '")' }}>
       <div className="container page-hero__content">
