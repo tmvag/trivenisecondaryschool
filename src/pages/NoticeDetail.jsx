@@ -15,6 +15,7 @@ function articleParagraphs(notice) {
   return paragraphs.map((part, index) => <p key={index}>{typeof part === "string" ? part : part.text}</p>);
 }
 export default function NoticeDetail() {
+  const notices = useCmsCollection("notices", defaultNotices);
   const { noticeId } = useParams();
   const [shareMessage, setShareMessage] = useState("");
   const notice = notices.find(item => String(item.id || item.slug || item.title) === decodeURIComponent(noticeId || ""));
