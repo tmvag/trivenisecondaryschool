@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { GoogleAuthProvider, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut } from "firebase/auth";
 import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytesResumable, deleteObject } from "firebase/storage";
 import { auth, db, storage, firebaseReady, firebaseMissingKeys } from "../firebase.js";
@@ -32,13 +32,19 @@ function Login() {
   const [password,setPassword] = useState("");
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
+  async function signInWithGoogle() {
+    setBusy(true); setError("");
+    try { const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: "select_account" }); await signInWithPopup(auth, provider); }
+    catch (err) { setError(err.code === "auth/popup-closed-by-user" ? "Google sign-in was cancelled." : err.code === "auth/unauthorized-domain" ? "Add this website domain to Firebase Authentication → Settings → Authorized domains." : err.message); }
+    finally { setBusy(false); }
+  }
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError("");
     try { await signInWithEmailAndPassword(auth,email.trim(),password); }
     catch (err) { setError(err.code === "auth/invalid-credential" ? "Email or password is incorrect." : err.message); }
     finally { setBusy(false); }
   }
-  return <div className="admin-login"><div className="admin-login__visual"><div className="admin-login__brand"><span>TS</span><div><b>TRIVENI</b><small>SECONDARY SCHOOL</small></div></div><div className="admin-login__message"><span>THE SCHOOL MANAGEMENT HUB</span><h1>Everything your school needs, in one place.</h1><p>Manage website content, announcements, media and school information from a secure workspace.</p><div className="admin-login__orb admin-login__orb--one"/><div className="admin-login__orb admin-login__orb--two"/></div><small className="admin-login__copyright">TRIVENI SECONDARY SCHOOL · ADMINISTRATION</small></div><form className="admin-login__form" onSubmit={submit}><div className="admin-login__form-inner"><span className="admin-kicker">WELCOME BACK</span><h2>Admin sign in</h2><p>Sign in with your authorized school administrator account.</p><label>Email address<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@school.edu.np"/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>{error&&<div className="admin-error">{error}</div>}<button className="admin-primary-button" disabled={busy}>{busy?"Signing in…":"Sign in to dashboard"} <span>→</span></button><small>Your session is protected by Firebase Authentication.</small></div></form></div>;
+  return <div className="admin-login"><div className="admin-login__visual"><div className="admin-login__brand"><span>TS</span><div><b>TRIVENI</b><small>SECONDARY SCHOOL</small></div></div><div className="admin-login__message"><span>THE SCHOOL MANAGEMENT HUB</span><h1>Everything your school needs, in one place.</h1><p>Manage website content, announcements, media and school information from a secure workspace.</p><div className="admin-login__orb admin-login__orb--one"/><div className="admin-login__orb admin-login__orb--two"/></div><small className="admin-login__copyright">TRIVENI SECONDARY SCHOOL · ADMINISTRATION</small></div><form className="admin-login__form" onSubmit={submit}><div className="admin-login__form-inner"><span className="admin-kicker">WELCOME BACK</span><h2>Admin sign in</h2><p>Continue securely with your school Google account.</p><button type="button" className="admin-primary-button" disabled={busy} onClick={signInWithGoogle}>{busy?"Connecting…":"Continue with Google"} <span>↗</span></button><div className="admin-login-divider"><span>OR USE EMAIL AND PASSWORD</span></div><label>Email address<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@school.edu.np"/></label><label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/></label>{error&&<div className="admin-error">{error}</div>}<button className="admin-primary-button" disabled={busy}>{busy?"Signing in…":"Sign in to dashboard"} <span>→</span></button><small>Your session is protected by Firebase Authentication.</small></div></form></div>;
 }
 
 function Editor({ initial, onSave, onClose, saving }) {
@@ -78,9 +84,15 @@ export default function AdminPanel() {
     if(!current)return;
     try {
       const { getDoc } = await import("firebase/firestore");
-      const adminDoc = await getDoc(doc(db,"admins",current.uid));
-      if(adminDoc.exists() && adminDoc.data().active !== false) setAuthorized(true);
-      else { setAccessError("This account is signed in but is not registered as an active school administrator. Ask the Firebase project owner to add an admins/"+current.uid+" document."); }
+      const adminRef = doc(db,"admins",current.uid);
+      let adminDoc = await getDoc(adminRef);
+      // The designated school owner can bootstrap their own first admin record after verified Google sign-in.
+      if (!adminDoc.exists() && current.email?.toLowerCase() === "tmvag.edu.np@gmail.com" && current.emailVerified) {
+        await setDoc(adminRef,{active:true,email:current.email,role:"admin",createdAt:serverTimestamp()});
+        adminDoc = await getDoc(adminRef);
+      }
+      if(adminDoc.exists() && adminDoc.data().active === true) setAuthorized(true);
+      else { setAccessError("This Google account is not registered as an active school administrator. Ask the school project owner to authorize "+(current.email||"this account")+"."); }
     } catch(err) { setAccessError(err.message); }
     });
   },[]);
