@@ -23,6 +23,7 @@ export default function useCmsCollection(collectionName, fallback = []) {
         if (value.imageUrl && !value.src) value.src = value.imageUrl;
         if (value.name && !value.title) value.title = value.name;
         if (value.level && !value.classes) value.classes = value.level;
+        if (value.intro && !value.description) value.description = value.intro;
         return value;
       });
       next.sort((a,b) => timestamp(b.createdAt || b.updatedAt) - timestamp(a.createdAt || a.updatedAt));
