@@ -22,11 +22,13 @@ export default function useCmsCollection(collectionName, fallback = []) {
         if (value.imageUrl && !value.image) value.image = value.imageUrl;
         if (value.imageUrl && !value.src) value.src = value.imageUrl;
         if (value.name && !value.title) value.title = value.name;
+        if (value.title && !value.label) value.label = value.title;
         if (value.level && !value.classes) value.classes = value.level;
         if (value.intro && !value.description) value.description = value.intro;
         return value;
       });
-      next.sort((a,b) => timestamp(b.createdAt || b.updatedAt) - timestamp(a.createdAt || a.updatedAt));
+      if (collectionName === "navigation") next.sort((a,b) => (a.order ?? 999) - (b.order ?? 999));
+      else next.sort((a,b) => timestamp(b.createdAt || b.updatedAt) - timestamp(a.createdAt || a.updatedAt));
       setItems(next);
     }, () => setItems(fallback));
   }, [collectionName]);
