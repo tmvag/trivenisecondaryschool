@@ -216,11 +216,30 @@ export default function AdminPanel() {
       for(let i=0;i<files.length;i++){
         const file=files[i];const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
         const path="school-media/"+category+"/"+Date.now()+"-"+i+"-"+safeName;
-        const task=uploadBytesResumable(ref(storage,path),file,{contentType:file.type||"application/octet-stream"});
-        const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>{const progress=Math.round(((i+s.bytesTransferred/s.totalBytes)/files.length)*100);setUploadProgress(progress);onProgress?.(progress);},reject,async()=>resolve(await getDownloadURL(task.snapshot.ref))));
+        let url;
+        try {
+          const task=uploadBytesResumable(ref(storage,path),file,{contentType:file.type||"application/octet-stream"});
+          url=await new Promise((resolve,reject)=>task.on("state_changed",s=>{const progress=Math.round(((i+s.bytesTransferred/s.totalBytes)/files.length)*100);setUploadProgress(progress);onProgress?.(progress);},reject,async()=>{try{resolve(await getDownloadURL(task.snapshot.ref));}catch(error){reject(error);}}));
+        } catch(error) {
+          const code=error?.code||"storage/unknown";
+          const hints={
+            "storage/unauthorized":"Firebase Storage rejected this upload. Publish firebase/storage.rules and confirm admins/"+user.uid+" exists in Firestore with active (Boolean) true.",
+            "storage/bucket-not-found":"The configured Firebase Storage bucket does not exist yet. Initialize Storage in Firebase Console → Storage, and confirm the bucket name matches src/firebase.js.",
+            "storage/project-not-found":"The Firebase project or Storage bucket configuration is incorrect.",
+            "storage/quota-exceeded":"The Firebase Storage quota has been exceeded.",
+            "storage/canceled":"The upload was cancelled.",
+            "storage/retry-limit-exceeded":"The upload failed after repeated network retries. Check your internet connection and try again.",
+            "storage/invalid-checksum":"The uploaded file failed its integrity check. Try uploading it again."
+          };
+          throw new Error((hints[code]||("Firebase Storage error ("+code+"). "+(error?.message||"Check the Storage bucket, deployed Storage rules and network connection.")))+(error?.serverResponse?" Server response: "+error.serverResponse:""));
+        }
         uploaded.push({name:file.name,url,storagePath:path,mimeType:file.type,size:file.size});
-        await addDoc(collection(db,"media"),{title:file.name,description:uploadDescription,category,url,storagePath:path,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
-        if(category==="documents" || category==="forms") await addDoc(collection(db,"documents"),{title:file.name,fileName:file.name,fileUrl:url,url,description:uploadDescription,category,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        try {
+          await addDoc(collection(db,"media"),{title:file.name,description:uploadDescription,category,url,storagePath:path,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+          if(category==="documents" || category==="forms") await addDoc(collection(db,"documents"),{title:file.name,fileName:file.name,fileUrl:url,url,description:uploadDescription,category,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        } catch(error) {
+          throw new Error("The file reached Firebase Storage, but its Media Library record could not be saved to Firestore. Check firebase/firestore.rules. "+(error?.code||"")+" "+(error?.message||""));
+        }
       }
       setNotice("Upload complete. Files are saved in Firebase Storage and listed in Media Library.");
       return uploaded;
