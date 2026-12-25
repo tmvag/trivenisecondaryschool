@@ -66,7 +66,7 @@ export default function AdminPanel() {
   const [uploadDescription,setUploadDescription] = useState("");
   const section = sections.find(item=>item.id===active)||sections[0];
 
-  useEffect(()=>onAuthStateChanged(auth,async current=>{
+  useEffect(()=>{\n    if(!firebaseReady)return undefined;\n    return onAuthStateChanged(auth,async current=>{
     setUser(current); setAuthReady(true); setAuthorized(false); setAccessError("");
     if(!current)return;
     try {
@@ -75,7 +75,7 @@ export default function AdminPanel() {
       if(adminDoc.exists() && adminDoc.data().active !== false) setAuthorized(true);
       else { setAccessError("This account is signed in but is not registered as an active school administrator. Ask the Firebase project owner to add an admins/"+current.uid+" document."); await signOut(auth); }
     } catch(err) { setAccessError(err.message); await signOut(auth); }
-  }),[]);
+    });\n  },[]);
 
   useEffect(()=>{
     if(!authorized)return;
