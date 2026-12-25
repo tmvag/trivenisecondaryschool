@@ -64,7 +64,7 @@ const editorGroups = {
   admissions: [{title:"Admissions information",fields:[["title","Section title"],["description","Introduction","textarea"],["content","Admission details","textarea"],["formUrl","Application form URL"],["fileUrl","Prospectus / PDF URL"],["imageUrl","Image URL"],["status","Publication status"]]}],
   media: [{title:"Media file details",fields:[["title","File title"],["description","Caption","textarea"],["category","Media category"],["url","File URL"],["storagePath","Storage path"]]}],
   messages: [{title:"Enquiry details",fields:[["name","Sender name"],["email","Sender email"],["phone","Phone"],["message","Message","textarea"]]}],
-  admins: [{title:"Administrator access",fields:[["email","Google account email"],["role","Role"],["active","Active (true / false")]}]
+  admins: [{title:"Administrator access",fields:[["email","Google account email"],["role","Role"],["active","Active (true / false)"]]}]
 };
 
 function Editor({ initial, onSave, onClose, saving, sectionId }) {
@@ -76,7 +76,7 @@ function Editor({ initial, onSave, onClose, saving, sectionId }) {
   const complexKeys = ["photos","article","items","links","images"];
   const update = (key,value) => setRecord(current=>({...current,[key]:value}));
   return <div className="admin-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
-    <form className="admin-editor admin-editor--section" onSubmit={e=>{e.preventDefault();try{const value=jsonMode?JSON.parse(jsonText):record;onSave(value);}catch(err){setError("Please check your JSON: "+err.message);}}}>
+    <form className="admin-editor admin-editor--section" onSubmit={e=>{e.preventDefault();try{const value=jsonMode?JSON.parse(jsonText):{...record};if(!jsonMode){for(const key of ["photos","article","items","links","images"]){if(typeof value[key]==="string"&&value[key].trim()){try{value[key]=JSON.parse(value[key]);}catch{}}}}onSave(value);}catch(err){setError("Please check your JSON: "+err.message);}}}>
       <div className="admin-editor__head"><div><span className="admin-kicker">{sectionId.replace(/([A-Z])/g," $1").toUpperCase()} MANAGEMENT</span><h2>{initial?.id?"Edit":"Create"} {sectionId==="teachers"?"teacher profile":sectionId==="notices"?"notice":sectionId==="galleryAlbums"?"gallery album":sectionId==="slides"?"homepage slide":"item"}</h2><p>Changes are saved to Firebase and synchronized to connected website pages.</p></div><button type="button" onClick={onClose} aria-label="Close">×</button></div>
       <div className="admin-editor__mode"><button type="button" className={!jsonMode?"active":""} onClick={()=>setJsonMode(false)}>Guided editor</button><button type="button" className={jsonMode?"active":""} onClick={()=>{setJsonText(JSON.stringify(record,null,2));setJsonMode(true);}}>Advanced JSON</button></div>
       {jsonMode?<textarea className="admin-json-editor" value={jsonText} onChange={e=>setJsonText(e.target.value)} spellCheck="false"/>:
