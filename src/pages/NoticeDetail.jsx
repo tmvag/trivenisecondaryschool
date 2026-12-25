@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import { notices as defaultNotices } from "../data.js";
 import useCmsCollection from "../hooks/useCmsCollection.js";
+import { firebaseReady } from "../firebase.js";
 import "./Notices.css";
 
 function attachmentUrl(notice) {
@@ -18,7 +19,10 @@ export default function NoticeDetail() {
   const notices = useCmsCollection("notices", defaultNotices);
   const { noticeId } = useParams();
   const [shareMessage, setShareMessage] = useState("");
+  const [cmsWaiting, setCmsWaiting] = useState(firebaseReady);
+  useEffect(() => { if(!firebaseReady)return undefined; const timer=window.setTimeout(()=>setCmsWaiting(false),1800); return ()=>window.clearTimeout(timer); }, []);
   const notice = notices.find(item => String(item.id || item.slug || item.title) === decodeURIComponent(noticeId || ""));
+  if (!notice && cmsWaiting) return <main id="main-content" className="section container">Loading notice…</main>;
   if (!notice) return <Navigate to="/notices" replace />;
   const fileUrl = attachmentUrl(notice);
   const isPdf = Boolean(fileUrl && (/\.pdf(?:$|[?#])/i.test(fileUrl) || notice.pdf || notice.fileType === "application/pdf" || notice.mimeType === "application/pdf"));
