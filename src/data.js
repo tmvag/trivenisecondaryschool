@@ -32,7 +32,7 @@ export const programs = [
 
 export const slides = [
   {
-    image: "/slideimages/assembly.png",
+    image: "/slideimages/arialview.png",
     eyebrow: "WELCOME TO TRIVENI SECONDARY SCHOOL",
     title: "Learning Today,",
     highlight: "Leading Tomorrow.",
