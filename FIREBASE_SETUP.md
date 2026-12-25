@@ -57,7 +57,7 @@ The repository includes `firebase.json` with a single-page-app rewrite so React 
 
 ## 6. Import the current website content
 
-After Firebase is configured and the first administrator is authorized, open `/admin`, sign in, and choose **Import current website content** on the dashboard. This copies the existing slides, faculties, teachers, notices, gallery albums, navigation and school profile into empty Firestore collections. Existing non-empty collections are left untouched. From then on, the public website reads published records from Firestore in real time.
+After Firebase is configured and the first administrator is authorized, open `/admin`, sign in, and choose **Import current website content** on the dashboard. This copies the existing slides, faculties, teachers, notices, gallery albums, navigation and school profile into empty Firestore collections. Existing non-empty collections are left untouched. The connected public sections (homepage slides and featured programs, notice board and notice details, gallery albums, faculty directory, academic program pages, school profile, navigation, page banners, admissions form URL and documents) read published records from Firestore in real time. Some fixed layout copy and decorative section text remains in the React page components; those are not yet individual CMS fields.
 
 ## 7. Content collections
 The dashboard creates and manages documents in these Firestore collections: `siteSettings`, `slides`, `programs`, `teachers`, `notices`, `galleryAlbums`, `documents`, `media`, `admissions`, `messages`, and `admins`.
