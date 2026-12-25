@@ -139,6 +139,7 @@ export default function AdminPanel() {
         const task=uploadBytesResumable(ref(storage,path),file,{contentType:file.type});
         const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>setUploadProgress(Math.round(((i+s.bytesTransferred/s.totalBytes)/files.length)*100)),reject,async()=>resolve(await getDownloadURL(task.snapshot.ref))));
         await addDoc(collection(db,"media"),{title:file.name,description:uploadDescription,category:uploadCategory,url,storagePath:path,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        if(uploadCategory==="documents" || uploadCategory==="forms") await addDoc(collection(db,"documents"),{title:file.name,fileName:file.name,fileUrl:url,url,description:uploadDescription,category:uploadCategory,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
       }
       setNotice("Upload complete. Files are saved in Firebase Storage and listed in Media Library.");
     }catch(err){setNotice("Upload failed: "+err.message);}
