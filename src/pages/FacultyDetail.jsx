@@ -2,9 +2,11 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import "./FacultyDetail.css";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { faculties, facultyPhotoFallbacks } from "../facultyData.js";
+import { faculties as defaultFaculties, facultyPhotoFallbacks } from "../facultyData.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 
 export default function FacultyDetail() {
+  const faculties = useCmsCollection("programs", defaultFaculties);
   const { slug } = useParams();
   const faculty = faculties.find((item) => item.slug === slug);
   if (!faculty) return <Navigate to="/programs" replace />;
