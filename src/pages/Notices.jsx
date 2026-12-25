@@ -2,13 +2,14 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { notices } from "../data.js";
+import { notices as defaultNotices } from "../data.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 import "./Notices.css";
 
 export default function Notices() {
-  const [search, setSearch] = useState("");
+  const notices = useCmsCollection("notices", defaultNotices);\n  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const categories = useMemo(() => ["All", ...new Set(notices.map((notice) => notice.category).filter(Boolean))], []);
+  const categories = useMemo(() => ["All", ...new Set(notices.map((notice) => notice.category).filter(Boolean))], [notices]);
   const filteredNotices = notices.filter((notice) => (notice.title + " " + (notice.description || "")).toLowerCase().includes(search.toLowerCase()) && (category === "All" || notice.category === category));
   return <main id="main-content">
     <PageHero eyebrow="OFFICIAL INFORMATION" title="Notice board" description="Announcements and updates for students, parents, guardians and the school community." />
