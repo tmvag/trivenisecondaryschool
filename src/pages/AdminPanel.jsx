@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query
 import { getDownloadURL, ref, uploadBytesResumable, deleteObject } from "firebase/storage";
 import { auth, db, storage, firebaseReady, firebaseMissingKeys } from "../firebase.js";
 import "./AdminPanel.css";
-import { school, slides, galleryAlbums, notices } from "../data.js";
+import { school, slides, galleryAlbums, notices, navigation } from "../data.js";
 import { teachers } from "../teachers.js";
 import { faculties } from "../facultyData.js";
 
