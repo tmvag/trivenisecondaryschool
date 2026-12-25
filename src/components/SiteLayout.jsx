@@ -7,13 +7,13 @@ import useCmsCollection from "../hooks/useCmsCollection.js";
 function Brand({ footer = false, schoolData = school }) {
   return (
     <Link className={"brand" + (footer ? " brand--footer" : "")} to="/" aria-label={schoolData.name + " home"}>
-      <img src="/images/logo.png" alt={schoolData.name + " logo"} width="48" height="48" />
+      <img src={schoolData.logoUrl || "/images/logo.png"} alt={schoolData.name + " logo"} width="48" height="48" />
       <span className="brand__text"><strong>{schoolData.name}</strong><small>{schoolData.nepaliName}</small></span>
     </Link>
   );
 }
 
-function Header({ schoolData }) {
+function Header({ schoolData, navigationItems }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
@@ -30,7 +30,7 @@ function Header({ schoolData }) {
         <Brand schoolData={schoolData} />
         <button className="menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
         <nav id="primary-navigation" className={"primary-nav" + (menuOpen ? " primary-nav--open" : "")} aria-label="Main navigation">
-          {navigation.map((item) => <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => "primary-nav__link" + (isActive ? " is-active" : "")} onClick={() => setMenuOpen(false)}>{item.label}</NavLink>)}
+          {navigationItems.map((item) => <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => "primary-nav__link" + (isActive ? " is-active" : "")} onClick={() => setMenuOpen(false)}>{item.label}</NavLink>)}
           <NavLink className={({ isActive }) => "primary-nav__contact" + (isActive ? " is-active" : "")} to="/contact" onClick={() => setMenuOpen(false)}>Contact us <span aria-hidden="true">↗</span></NavLink>
         </nav>
       </div></header>
@@ -103,12 +103,12 @@ function LatestNotice({ schoolData }) {
   );
 }
 
-function Footer({ schoolData }) {
+function Footer({ schoolData, navigationItems }) {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
         <div className="footer-about"><Brand footer schoolData={schoolData} /><p>{schoolData.description}</p><span className="footer-location">📍 {schoolData.shortAddress}</span></div>
-        <div><h2 className="footer-heading">Explore</h2><div className="footer-links">{navigation.slice(1).map((item) => <Link key={item.to} to={item.to}>{item.label}</Link>)}<Link to="/programs">Faculties</Link></div></div>
+        <div><h2 className="footer-heading">Explore</h2><div className="footer-links">{navigationItems.filter((item) => item.to !== "/").map((item) => <Link key={item.to} to={item.to}>{item.label}</Link>)}<Link to="/programs">Faculties</Link></div></div>
         <div><h2 className="footer-heading">Get in touch</h2><p>{schoolData.address}</p><a className="footer-phone" href={schoolData.phoneLink}>{schoolData.phone}</a><a className="footer-map" href={schoolData.mapUrl} target="_blank" rel="noreferrer">Find us on Google Maps ↗</a></div>
       </div>
       <div className="footer-bottom"><div className="container footer-bottom__inner"><span>© {new Date().getFullYear()} {schoolData.name}. All rights reserved.</span><a href="#top">Back to top ↑</a></div></div>
@@ -118,5 +118,7 @@ function Footer({ schoolData }) {
 
 export default function SiteLayout({ children }) {
   const schoolData = useCmsCollection("siteSettings", [school])[0] || school;
-  return <div id="top" className="app-shell"><a className="skip-link" href="#main-content">Skip to content</a><Header schoolData={schoolData} /><LatestNotice schoolData={schoolData} />{children}<Footer schoolData={schoolData} /></div>;
+  const navigationItems = useCmsCollection("navigation", navigation);
+  const themeStyle = {"--green":schoolData.primaryColor||"#14532d","--green-dark":schoolData.darkColor||"#0d3821","--green-deep":schoolData.darkColor||"#092817","--gold":schoolData.accentColor||"#d8b66d"};
+  return <div id="top" className="app-shell" style={themeStyle}><a className="skip-link" href="#main-content">Skip to content</a><Header schoolData={schoolData} navigationItems={navigationItems} /><LatestNotice schoolData={schoolData} /><div>{children}</div><Footer schoolData={schoolData} navigationItems={navigationItems} /></div>;
 }
