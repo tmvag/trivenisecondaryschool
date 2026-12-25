@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { teachers } from "../teachers.js";
+import { teachers as defaultTeachers } from "../teachers.js";
+import useCmsCollection from "../hooks/useCmsCollection.js";
 import PageHero from "../components/PageHero.jsx";
 
 function initials(name) {
@@ -9,8 +10,8 @@ function initials(name) {
 function TeacherCard({ teacher, featured = false }) {
   return (
     <article className={"teacher-card" + (featured ? " teacher-card--featured" : "")}>
-      <a className="teacher-card__profile" href={"https://trivenimavi.edu.np/Profile/" + teacher.profileId} target="_blank" rel="noreferrer" aria-label={"View " + teacher.name + "'s profile"}>
-        <div className="teacher-card__portrait">{teacher.photo ? <img src={teacher.photo} alt={teacher.name} loading="lazy" /> : <span aria-hidden="true">{initials(teacher.name)}</span>}</div>
+      <a className="teacher-card__profile" href={"https://trivenimavi.edu.np/Profile/" + (teacher.profileId || "")} target="_blank" rel="noreferrer" aria-label={"View " + teacher.name + "'s profile"}>
+        <div className="teacher-card__portrait">{(teacher.photo || teacher.imageUrl || teacher.image) ? <img src={teacher.photo || teacher.imageUrl || teacher.image} alt={teacher.name} loading="lazy" /> : <span aria-hidden="true">{initials(teacher.name)}</span>}</div>
         <span className="teacher-card__profile-link">View profile ↗</span>
       </a>
       <div className="teacher-card__body">
@@ -31,11 +32,11 @@ function TeacherCard({ teacher, featured = false }) {
 export default function Teachers() {
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("All levels");
-  const levels = useMemo(() => ["All levels", ...new Set(teachers.map((teacher) => teacher.level))], []);
+  const levels = useMemo(() => ["All levels", ...new Set(teachers.map((teacher) => teacher.level || teacher.classes).filter(Boolean))], [teachers]);
   const filteredTeachers = useMemo(() => {
     const query = search.trim().toLowerCase();
     return teachers.filter((teacher) => {
-      const matchesLevel = level === "All levels" || teacher.level === level;
+      const matchesLevel = level === "All levels" || (teacher.level || teacher.classes) === level;
       const searchable = [teacher.name, teacher.level, teacher.designation, teacher.location, teacher.email, teacher.phone].filter(Boolean).join(" ").toLowerCase();
       return matchesLevel && (!query || searchable.includes(query));
     });
