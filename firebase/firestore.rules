@@ -8,15 +8,14 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
       allow create, update, delete: if isAdmin();
     }
 
     match /{collectionName}/{documentId} {
-      allow read: if collectionName != 'messages' && collectionName != 'admins'
-        && (resource.data.status == 'published' || resource.data.status == null || isAdmin());
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin();
+      allow read: if isAdmin() || (collectionName != 'messages' && collectionName != 'admins'
+        && (resource.data.status == 'published' || resource.data.status == null));
+      allow create, update, delete: if isAdmin();
     }
   }
 }
