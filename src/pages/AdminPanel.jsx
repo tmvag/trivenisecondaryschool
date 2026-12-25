@@ -73,14 +73,38 @@ const editorGroups = {
   admins: [{title:"Administrator access",fields:[["email","Google account email"],["role","Role"],["active","Active (true / false)"]]}]
 };
 
-function Editor({ initial, onSave, onClose, saving, sectionId }) {
+function Editor({ initial, onSave, onClose, saving, sectionId, onUploadFiles }) {
   const [record,setRecord] = useState({...emptyRecord,...initial});
   const [jsonMode,setJsonMode] = useState(false);
   const [jsonText,setJsonText] = useState(JSON.stringify({...emptyRecord,...initial},null,2));
   const [error,setError] = useState("");
-  const groups = editorGroups[sectionId] || [{title:"Content details",fields:[["title","Title"],["description","Description","textarea"],["content","Full content","textarea"]]}];
+  const [fileBusy,setFileBusy] = useState(false);
+  const [fileProgress,setFileProgress] = useState(0);
+  const [groups] = useState(editorGroups[sectionId] || [{title:"Content details",fields:[["title","Title"],["description","Description","textarea"],["content","Full content","textarea"]]}];
   const complexKeys = ["photos","article","items","links","images"];
   const update = (key,value) => setRecord(current=>({...current,[key]:value}));
+  async function attachLocalFiles(fileList) {
+    const files=Array.from(fileList||[]); if(!files.length)return;
+    setFileBusy(true);setFileProgress(0);setError("");
+    try {
+      const category=sectionId==="galleryAlbums"?"images":sectionId==="notices"?"documents":"images";
+      const uploaded=await onUploadFiles(files,category,(progress)=>setFileProgress(progress));
+      if(sectionId==="galleryAlbums") {
+        const additions=uploaded.filter(item=>item.mimeType?.startsWith("image/")).map(item=>({src:item.url,alt:item.name,title:item.name}));
+        if(additions.length!==uploaded.length)throw new Error("Photo albums accept image files only.");
+        setRecord(current=>({...current,photos:[...(Array.isArray(current.photos)?current.photos:[]),...additions],coverImage:current.coverImage||additions[0]?.src}));
+      } else if(sectionId==="notices") {
+        const image=uploaded.find(item=>item.mimeType?.startsWith("image/"));
+        const document=uploaded.find(item=>item.mimeType==="application/pdf"||!item.mimeType?.startsWith("image/"));
+        setRecord(current=>({...current,...(image?{imageUrl:image.url}:{}),...(document?{fileUrl:document.url,fileName:document.name}:{})}));
+      } else if(sectionId==="documents") {
+        const file=uploaded[0]; if(file)setRecord(current=>({...current,fileUrl:file.url,url:file.url,fileName:file.name,title:current.title||file.name}));
+      } else {
+        const file=uploaded[0]; if(file)setRecord(current=>({...current,imageUrl:file.url,url:file.url}));
+      }
+    } catch(err){setError("Upload failed: "+err.message);}
+    finally{setFileBusy(false);setFileProgress(0);}
+  }
   return <div className="admin-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
     <form className="admin-editor admin-editor--section" onSubmit={e=>{e.preventDefault();try{const value=jsonMode?JSON.parse(jsonText):{...record};if(!jsonMode){for(const key of ["photos","article","items","links","images"]){if(typeof value[key]==="string"&&value[key].trim()){try{value[key]=JSON.parse(value[key]);}catch{throw new Error("The "+key+" field must contain valid JSON.");}}}}onSave(value);}catch(err){setError("Please check your JSON: "+err.message);}}}>
       <div className="admin-editor__head"><div><span className="admin-kicker">{sectionId.replace(/([A-Z])/g," $1").toUpperCase()} MANAGEMENT</span><h2>{initial?.id?"Edit":"Create"} {sectionId==="teachers"?"teacher profile":sectionId==="notices"?"notice":sectionId==="galleryAlbums"?"gallery album":sectionId==="slides"?"homepage slide":"item"}</h2><p>Changes are saved to Firebase and synchronized to connected website pages.</p></div><button type="button" onClick={onClose} aria-label="Close">×</button></div>
@@ -89,7 +113,7 @@ function Editor({ initial, onSave, onClose, saving, sectionId }) {
         <div className="admin-editor-groups">{groups.map((group,index)=><section className="admin-editor-group" key={group.title}><div className="admin-editor-group__title"><span>{String(index+1).padStart(2,"0")}</span><h3>{group.title}</h3></div><div className="admin-editor__fields">{group.fields.map(([key,label,type])=><label key={key} className={type==="textarea"||complexKeys.includes(key)?"wide":""}>{label}{type==="textarea"||complexKeys.includes(key)?<textarea rows={key==="content"||key==="photos"?5:3} value={typeof record[key]==="string"?record[key]:record[key]?JSON.stringify(record[key],null,2):""} onChange={e=>update(key,e.target.value)}/>:<input type={key==="email"?"email":"text"} value={record[key]===undefined?"":String(record[key])} onChange={e=>update(key,key==="order"?Number(e.target.value):key==="active"?e.target.value==="true":e.target.value)} placeholder={label}/>}</label>)}</div></section>)}
           <section className="admin-editor-group"><div className="admin-editor-group__title"><span>✓</span><h3>Publishing</h3></div><div className="admin-editor__fields"><label>Status<select value={record.status||"published"} onChange={e=>update("status",e.target.value)}><option value="published">Published — visible on website</option><option value="draft">Draft — hidden from public</option><option value="archived">Archived</option></select></label></div></section>
         </div>}
-      {error&&<p className="admin-error">{error}</p>}<div className="admin-editor__actions"><button type="button" className="admin-quiet-button" onClick={onClose}>Cancel</button><button className="admin-primary-button" disabled={saving}>{saving?"Saving to Firebase…":"Save & sync changes"}</button></div>
+      {(sectionId==="galleryAlbums"||sectionId==="notices"||sectionId==="documents"||sectionId==="slides"||sectionId==="teachers"||sectionId==="siteSettings"||sectionId==="aboutPage"||sectionId==="principalPage")&&<section className="admin-editor-group admin-local-upload"><div className="admin-editor-group__title"><span>⇧</span><h3>{sectionId==="galleryAlbums"?"Add multiple album photos":sectionId==="notices"?"Attach notice image or PDF": "Upload from your device"}</h3></div><p>{sectionId==="galleryAlbums"?"Select multiple images together. They are uploaded to Firebase Storage and appended to this album.":sectionId==="notices"?"Choose an image and/or PDF directly from your computer. The image and downloadable attachment will be linked to this notice.":"Choose a local file to upload to Firebase Storage and use its URL in this record."}</p><label className="admin-local-upload__picker">＋ Choose {sectionId==="galleryAlbums"?"photos":sectionId==="notices"?"image / PDF":"file(s)"}<input type="file" multiple={sectionId==="galleryAlbums"||sectionId==="notices"} accept={sectionId==="galleryAlbums"?"image/*":sectionId==="notices"?"image/*,application/pdf":sectionId==="documents"?"*/*":"image/*"} disabled={fileBusy||saving} onChange={e=>{attachLocalFiles(e.target.files);e.target.value="";}}/></label>{fileBusy&&<div className="admin-progress"><span style={{width:fileProgress+"%"}}/>{fileProgress}% · Uploading to Firebase</div>}{sectionId==="galleryAlbums"&&<small>{Array.isArray(record.photos)?record.photos.length:0} photos currently in this album</small>}</section>}{error&&<p className="admin-error">{error}</p>}<div className="admin-editor__actions"><button type="button" className="admin-quiet-button" onClick={onClose}>Cancel</button><button className="admin-primary-button" disabled={saving||fileBusy}>{saving?"Saving to Firebase…":fileBusy?"Uploading files…":"Save & sync changes"}</button></div>
     </form>
   </div>;
 }
@@ -183,20 +207,24 @@ export default function AdminPanel() {
     try{await deleteDoc(doc(db,section.collection,item.id));setNotice("Item deleted.");}
     catch(err){setNotice("Delete failed: "+err.message);}
   }
-  async function uploadFiles(files) {
-    if(!files?.length)return;
+  async function uploadFiles(files, categoryOverride, onProgress) {
+    if(!files?.length)return [];
+    const category=categoryOverride||uploadCategory;
     setUploading(true);setUploadProgress(0);
     try {
+      const uploaded=[];
       for(let i=0;i<files.length;i++){
         const file=files[i];const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-        const path="school-media/"+uploadCategory+"/"+Date.now()+"-"+safeName;
-        const task=uploadBytesResumable(ref(storage,path),file,{contentType:file.type});
-        const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>setUploadProgress(Math.round(((i+s.bytesTransferred/s.totalBytes)/files.length)*100)),reject,async()=>resolve(await getDownloadURL(task.snapshot.ref))));
-        await addDoc(collection(db,"media"),{title:file.name,description:uploadDescription,category:uploadCategory,url,storagePath:path,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
-        if(uploadCategory==="documents" || uploadCategory==="forms") await addDoc(collection(db,"documents"),{title:file.name,fileName:file.name,fileUrl:url,url,description:uploadDescription,category:uploadCategory,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        const path="school-media/"+category+"/"+Date.now()+"-"+i+"-"+safeName;
+        const task=uploadBytesResumable(ref(storage,path),file,{contentType:file.type||"application/octet-stream"});
+        const url=await new Promise((resolve,reject)=>task.on("state_changed",s=>{const progress=Math.round(((i+s.bytesTransferred/s.totalBytes)/files.length)*100);setUploadProgress(progress);onProgress?.(progress);},reject,async()=>resolve(await getDownloadURL(task.snapshot.ref))));
+        uploaded.push({name:file.name,url,storagePath:path,mimeType:file.type,size:file.size});
+        await addDoc(collection(db,"media"),{title:file.name,description:uploadDescription,category,url,storagePath:path,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
+        if(category==="documents" || category==="forms") await addDoc(collection(db,"documents"),{title:file.name,fileName:file.name,fileUrl:url,url,description:uploadDescription,category,mimeType:file.type,size:file.size,status:"published",createdAt:serverTimestamp(),createdBy:user.uid});
       }
       setNotice("Upload complete. Files are saved in Firebase Storage and listed in Media Library.");
-    }catch(err){setNotice("Upload failed: "+err.message);}
+      return uploaded;
+    }catch(err){setNotice("Upload failed: "+err.message);throw err;}
     finally{setUploading(false);setUploadProgress(0);}
   }
   async function deleteMedia(item) {
@@ -219,6 +247,6 @@ export default function AdminPanel() {
       <section className="admin-panel-card admin-records"><div className="admin-records__toolbar"><div><h2>{section.id==="media"?"Uploaded files":section.id==="admins"?"Administrator accounts":"All "+section.label.toLowerCase()}</h2><span>{filtered.length} records</span></div><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search records…"/></div>{loading?<div className="admin-empty">Loading records…</div>:filtered.length?<div className="admin-record-list">{filtered.map(item=><article className="admin-record" key={item.id}>{item.url&&<img src={item.url} alt="" />}{!item.url&&<span className="admin-record__icon">{section.icon}</span>}<div className="admin-record__details"><b>{item.title||item.name||item.email||item.id}</b><p>{item.description||item.category||item.role||item.url||"No description provided"}</p><small>{item.status||"Record"} · Updated {dateLabel(item.updatedAt||item.createdAt)}</small></div><div className="admin-record__actions">{item.url&&<><a href={item.url} target="_blank" rel="noreferrer">Open ↗</a><button onClick={()=>{navigator.clipboard?.writeText(item.url);setNotice("File URL copied. Paste it into the content editor.");}}>Copy URL</button></>}{active==="media"?<button onClick={()=>deleteMedia(item)}>Delete</button>:active==="admins"?<span>Manage in Firebase Auth</span>:<><button onClick={()=>setEditor(item)}>Edit</button><button className="danger" onClick={()=>removeRecord(item)}>Delete</button></>}</div></article>)}</div>:<div className="admin-empty"><span>{section.icon}</span><h3>No records yet</h3><p>Add your first item here. Content can be edited at any time.</p>{active!=="media"&&active!=="admins"&&<button className="admin-primary-button" onClick={()=>setEditor({})}>＋ Create first item</button>}</div>}</section></>}
       </div>
     </main>
-    {editor&&<Editor initial={editor} sectionId={section.id} saving={saving} onClose={()=>setEditor(null)} onSave={saveRecord}/>}
+    {editor&&<Editor initial={editor} sectionId={section.id} saving={saving} onClose={()=>setEditor(null)} onSave={saveRecord} onUploadFiles={uploadFiles}/>}
   </div>;
 }
