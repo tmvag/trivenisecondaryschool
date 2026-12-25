@@ -1,42 +1,7 @@
 import { useEffect, useState } from "react";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-
-// Add new albums here. Put each uploaded photo in /public/images and add its
-// public path to the album's photos array.
-const albums = [
-  {
-    id: "school-events",
-    category: "EVENTS & ACTIVITIES",
-    title: "School Events & Activities",
-    description: "Shared moments from school gatherings, assemblies and community life.",
-    photos: [
-      { src: "/slideimages/assembly.png", alt: "Students gathered for a school assembly", title: "School Assembly" },
-      { src: "/slideimages/mala.png", alt: "School community and cultural moment", title: "School Community" }
-    ]
-  },
-  {
-    id: "academic-programs",
-    category: "PROGRAMS & LEARNING",
-    title: "Academic Programs",
-    description: "A look inside the learning spaces and academic environment supporting our students.",
-    photos: [
-      { src: "/images/classroom.jpg", alt: "Classroom learning environment", title: "Classroom Learning" },
-      { src: "/images/library.jpg", alt: "School library and reading space", title: "Library & Reading" }
-    ]
-  },
-  {
-    id: "campus",
-    category: "CAMPUS & FACILITIES",
-    title: "Our Campus",
-    description: "Explore the school grounds, campus setting and spaces where learning happens.",
-    photos: [
-      { src: "/images/campus.jpg", alt: "Triveni Secondary School campus", title: "School Campus" },
-      { src: "/slideimages/gate.png", alt: "Entrance to the school campus", title: "School Entrance" },
-      { src: "/slideimages/arialview.png", alt: "Aerial view of the school", title: "Campus Overview" }
-    ]
-  }
-];
+import { galleryAlbums } from "../data.js";
 
 function AlbumCard({ album, onOpen }) {
   const [active, setActive] = useState(0);
@@ -93,7 +58,7 @@ export default function Gallery() {
       <PageHero eyebrow="LIFE AT TRIVENI" title="School gallery" description="Explore school events, academic programs and campus life through photo albums." />
       <section className="section gallery-albums-section"><div className="container">
         <SectionHeading eyebrow="EXPLORE OUR MOMENTS" title="Stories in every photograph" description="Browse photo collections by event, program and school space. Open any album to view its photos, swipe through the collection or use the arrows." />
-        <div className="album-grid">{albums.map((album) => <AlbumCard key={album.id} album={album} onOpen={(selected, index) => setViewer({ album: selected, index })} />)}</div>
+        <div className="album-grid">{galleryAlbums.map((album) => <AlbumCard key={album.id} album={album} onOpen={(selected, index) => setViewer({ album: selected, index })} />)}</div>
       </div></section>
       {viewer && currentPhoto && <div className="album-viewer" role="dialog" aria-modal="true" aria-label={viewer.album.title} onMouseDown={(event) => { if (event.target === event.currentTarget) setViewer(null); }}>
         <div className="album-viewer__panel">
