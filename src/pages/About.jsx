@@ -8,7 +8,7 @@ export default function About() {
     <main id="main-content">
       <PageHero eyebrow="GET TO KNOW US" title="About our school" description="A community school focused on learning, opportunity and the development of every student." />
       <section className="section"><div className="container split-layout">
-        <div className="image-frame image-frame--large"><img src="/images/campus.jpg" alt="Triveni Secondary School campus" /></div>
+        <div className="image-frame image-frame--large"><img src="/images/arialview.png" alt="Triveni Secondary School campus" /></div>
         <div className="split-layout__content"><p className="eyebrow eyebrow--green">OUR SCHOOL</p><h2 className="display-heading">Learning connected to community and opportunity.</h2><p>{school.name} is a community school located in {school.address}. The school serves learners through school-level and higher-secondary education.</p><p>We aim to create a supportive environment where students develop academic understanding, practical abilities, confidence and a sense of responsibility.</p><Link className="text-link" to="/programs">Explore academic programs <span>→</span></Link></div>
       </div></section>
       <section className="section section--soft"><div className="container">
