@@ -80,14 +80,14 @@ function Editor({ initial, onSave, onClose, saving, sectionId, onUploadFiles }) 
   const [error,setError] = useState("");
   const [fileBusy,setFileBusy] = useState(false);
   const [fileProgress,setFileProgress] = useState(0);
-  const [groups] = useState(editorGroups[sectionId] || [{title:"Content details",fields:[["title","Title"],["description","Description","textarea"],["content","Full content","textarea"]]}];
+  const groups = editorGroups[sectionId] || [{title:"Content details",fields:[["title","Title"],["description","Description","textarea"],["content","Full content","textarea"]]}];
   const complexKeys = ["photos","article","items","links","images"];
   const update = (key,value) => setRecord(current=>({...current,[key]:value}));
   async function attachLocalFiles(fileList) {
     const files=Array.from(fileList||[]); if(!files.length)return;
     setFileBusy(true);setFileProgress(0);setError("");
     try {
-      const category=sectionId==="galleryAlbums"?"images":sectionId==="notices"?"documents":"images";
+      const category=sectionId==="galleryAlbums"?"images":sectionId==="notices"?"notice-attachments":"images";
       const uploaded=await onUploadFiles(files,category,(progress)=>setFileProgress(progress));
       if(sectionId==="galleryAlbums") {
         const additions=uploaded.filter(item=>item.mimeType?.startsWith("image/")).map(item=>({src:item.url,alt:item.name,title:item.name}));
