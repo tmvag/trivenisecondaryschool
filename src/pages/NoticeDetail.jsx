@@ -6,7 +6,7 @@ import useCmsCollection from "../hooks/useCmsCollection.js";
 import "./Notices.css";
 
 function attachmentUrl(notice) {
-  const item = notice.pdf || notice.file || notice.attachment || notice.document;
+  const item = notice.fileUrl || notice.pdf || notice.file || notice.attachment || notice.document;
   return typeof item === "string" ? item : item?.url || item?.src || item?.downloadUrl || "";
 }
 function articleParagraphs(notice) {
