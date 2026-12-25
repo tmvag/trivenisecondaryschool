@@ -24,7 +24,7 @@ export default function Contact() {
     <main id="main-content">
       <PageHero eyebrow="WE WOULD LOVE TO HEAR FROM YOU" title="Contact us" description="Get in touch for information about admissions, academic programs and school services." />
       <section className="section"><div className="container">
-        <SectionHeading eyebrow="SCHOOL OFFICE" title="How can we help?" description="Students, parents, guardians and community members are welcome to contact the site." />
+        <SectionHeading eyebrow="SCHOOL OFFICE" title="How can we help?" description="Students, parents, guardians and community members are welcome to contact the school." />
         <div className="contact-grid">
           <article className="contact-card"><span className="contact-card__icon">⌖</span><h2>Visit us</h2><p>{site.address}</p><a href={site.mapUrl} target="_blank" rel="noreferrer" className="text-link">Open Google Maps ↗</a></article>
           <article className="contact-card"><span className="contact-card__icon">☎</span><h2>Call the office</h2><p>For enquiries and current school information.</p><a href={site.phoneLink} className="text-link">{site.phone} ↗</a></article>
