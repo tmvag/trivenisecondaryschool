@@ -13,10 +13,13 @@ export default function Home() {
   const slide = slides[activeSlide] || slides[0];
   const newestAlbum = galleryAlbums[0];
   useEffect(() => {
+    if (activeSlide >= slides.length) setActiveSlide(0);
+  }, [slides.length, activeSlide]);
+  useEffect(() => {
     if (slides.length < 2) return undefined;
     const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % slides.length), 6000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [slides.length]);
   const moveSlide = (direction) => setActiveSlide((current) => (current + direction + slides.length) % slides.length);
 
   return (
