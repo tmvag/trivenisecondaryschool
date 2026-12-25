@@ -44,7 +44,7 @@ export default function Home() {
       </div></section>
 
       <section className="section"><div className="container split-layout">
-        <div className="image-frame image-frame--large"><img src="/images/campus.jpg" alt="Triveni Secondary School campus" loading="lazy" /><span className="image-frame__caption">Triveni Secondary School · Udayapur</span></div>
+        <div className="image-frame image-frame--large"><img src="/slideimages/arialview.png" alt="Aerial view of Triveni Secondary School" loading="lazy" /><span className="image-frame__caption">Triveni Secondary School · Udayapur</span></div>
         <div className="split-layout__content"><p className="eyebrow eyebrow--green">ABOUT OUR SCHOOL</p><h2 className="display-heading">Education rooted in our community.</h2><p>{school.description} Located in Tallo Katari, our school serves learners through school-level and higher-secondary education.</p><Link className="text-link" to="/about">Learn more about our school <span>→</span></Link></div>
       </div></section>
 
