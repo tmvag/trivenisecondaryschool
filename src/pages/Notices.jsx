@@ -7,7 +7,8 @@ import useCmsCollection from "../hooks/useCmsCollection.js";
 import "./Notices.css";
 
 export default function Notices() {
-  const notices = useCmsCollection("notices", defaultNotices);\n  const [search, setSearch] = useState("");
+  const notices = useCmsCollection("notices", defaultNotices);
+  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const categories = useMemo(() => ["All", ...new Set(notices.map((notice) => notice.category).filter(Boolean))], [notices]);
   const filteredNotices = notices.filter((notice) => (notice.title + " " + (notice.description || "")).toLowerCase().includes(search.toLowerCase()) && (category === "All" || notice.category === category));
