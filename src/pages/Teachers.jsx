@@ -30,6 +30,7 @@ function TeacherCard({ teacher, featured = false }) {
 }
 
 export default function Teachers() {
+  const teachers = useCmsCollection("teachers", defaultTeachers);
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("All levels");
   const levels = useMemo(() => ["All levels", ...new Set(teachers.map((teacher) => teacher.level || teacher.classes).filter(Boolean))], [teachers]);
