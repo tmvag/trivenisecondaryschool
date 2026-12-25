@@ -27,7 +27,7 @@ const sections = [
 const emptyRecord = { title:"", label:"", name:"", order:"", primaryColor:"", darkColor:"", accentColor:"", to:"", description:"", category:"", date:"", isoDate:"", imageUrl:"", photo:"", link:"", slug:"", level:"", designation:"", location:"", phone:"", email:"", profileId:"", formUrl:"", fileUrl:"", fileName:"", address:"", shortAddress:"", schoolCode:"", phoneLink:"", mapUrl:"", principal:"", principalTitle:"", principalMessage:"", nepaliName:"", logoUrl:"", aboutImage:"", principalPhoto:"", admissionsImage:"", innerPageHeroImage:"", status:"published", content:"" };
 const dateLabel = (value) => value?.toDate ? value.toDate().toLocaleDateString() : value ? new Date(value).toLocaleDateString() : "—";
 
-function Login({ onLogin }) {
+function Login() {
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [busy,setBusy] = useState(false);
@@ -80,8 +80,8 @@ export default function AdminPanel() {
       const { getDoc } = await import("firebase/firestore");
       const adminDoc = await getDoc(doc(db,"admins",current.uid));
       if(adminDoc.exists() && adminDoc.data().active !== false) setAuthorized(true);
-      else { setAccessError("This account is signed in but is not registered as an active school administrator. Ask the Firebase project owner to add an admins/"+current.uid+" document."); await signOut(auth); }
-    } catch(err) { setAccessError(err.message); await signOut(auth); }
+      else { setAccessError("This account is signed in but is not registered as an active school administrator. Ask the Firebase project owner to add an admins/"+current.uid+" document."); }
+    } catch(err) { setAccessError(err.message); }
     });
   },[]);
 
@@ -158,7 +158,7 @@ export default function AdminPanel() {
   if(!firebaseReady)return <div className="admin-setup"><div className="admin-setup__card"><span className="admin-setup__icon">⚡</span><span className="admin-kicker">FIREBASE CONNECTION REQUIRED</span><h1>Connect your Firebase project</h1><p>The admin interface is ready, but it needs your Firebase web app configuration before sign-in, database and uploads can work.</p><ol>{firebaseMissingKeys.map(key=><li key={key}><code>{key}</code></li>)}</ol><p>Add these values as environment variables in your hosting provider and local <code>.env</code> file. Never commit private service-account keys.</p><a href="https://console.firebase.google.com/" target="_blank" rel="noreferrer">Open Firebase Console ↗</a></div></div>;
   if(!authReady)return <div className="admin-loading">Loading secure administration…</div>;
   if(!user)return <Login/>;
-  if(!authorized)return <div className="admin-loading"><div><strong>Checking administrator access…</strong>{accessError&&<p>{accessError}</p>}</div></div>;
+  if(!authorized)return <div className="admin-loading"><div><strong>Administrator access required</strong><p>{accessError||"Checking administrator access…"}</p><button className="admin-primary-button" onClick={()=>signOut(auth)}>Sign out</button></div></div>;
 
   return <div className="admin-shell">
     <aside className={"admin-sidebar"+(mobileNav?" is-open":"")}><div className="admin-sidebar__brand"><span className="admin-logo">TS</span><div><b>TRIVENI</b><small>ADMIN PORTAL</small></div><button className="admin-mobile-close" onClick={()=>setMobileNav(false)}>×</button></div><div className="admin-sidebar__label">WORKSPACE</div><nav>{sections.map(item=><button key={item.id} className={active===item.id?"is-active":""} onClick={()=>{setActive(item.id);setMobileNav(false);}}><span className="admin-nav-icon">{item.icon}</span><span>{item.label}</span>{item.collection&&<small>{allCounts[item.id]||0}</small>}</button>)}</nav><div className="admin-sidebar__bottom"><div className="admin-user"><span>{(user.email||"A").slice(0,1).toUpperCase()}</span><div><b>{user.email}</b><small>School administrator</small></div></div><button className="admin-logout" onClick={()=>signOut(auth)}>↪ Sign out</button></div></aside>
