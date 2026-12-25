@@ -32,6 +32,11 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="section"><div className="container principal-feature">
+        <div className="principal-feature__photo"><img src="/images/headteacher.png" alt={"Portrait of " + school.principal + ", Principal"} loading="lazy" /></div>
+        <div className="principal-feature__content"><p className="eyebrow eyebrow--gold">A MESSAGE FROM THE PRINCIPAL</p><h2>Welcome to a place where every learner matters.</h2><p>{school.principalMessage}</p><div className="principal-signature"><strong>{school.principal}</strong><span>{school.principalTitle}</span></div><Link className="button button--light" to="/principal">Read the principal's message</Link></div>
+      </div></section>
+
       <section className="fact-strip" aria-label="School information"><div className="container fact-strip__grid">
         <div><span className="fact-strip__icon">⌖</span><span><small>LOCATION</small><strong>Katari–4, Udayapur</strong></span></div>
         <div><span className="fact-strip__icon">▤</span><span><small>LEARNING</small><strong>Nursery to Grade 12</strong></span></div>
@@ -47,11 +52,6 @@ export default function Home() {
         <SectionHeading eyebrow="LEARNING PATHWAYS" title="Explore our academic programs" description="Discover the different learning pathways available at Triveni Secondary School." />
         <div className="program-grid">{programs.slice(0, 3).map((program) => <article className="program-card" key={program.title}><span className="program-card__number">{program.icon}</span><span className="program-card__category">{program.category}</span><h3>{program.title}</h3><p className="program-card__classes">{program.classes}</p><p>{program.description}</p><Link to="/programs" className="text-link">Explore program <span>→</span></Link></article>)}</div>
         <div className="section-action"><Link className="button button--primary" to="/programs">View all academic programs</Link></div>
-      </div></section>
-
-      <section className="section"><div className="container principal-feature">
-        <div className="principal-feature__photo"><img src="/images/headteacher.png" alt={"Portrait of " + school.principal + ", Principal"} loading="lazy" /></div>
-        <div className="principal-feature__content"><p className="eyebrow eyebrow--gold">A MESSAGE FROM THE PRINCIPAL</p><h2>Welcome to a place where every learner matters.</h2><p>{school.principalMessage}</p><div className="principal-signature"><strong>{school.principal}</strong><span>{school.principalTitle}</span></div><Link className="button button--light" to="/principal">Read the principal's message</Link></div>
       </div></section>
 
       <section className="section section--soft"><div className="container">
