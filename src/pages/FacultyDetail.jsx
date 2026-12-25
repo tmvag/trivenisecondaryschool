@@ -1,14 +1,19 @@
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import "./FacultyDetail.css";
 import PageHero from "../components/PageHero.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { faculties as defaultFaculties, facultyPhotoFallbacks } from "../facultyData.js";
 import useCmsCollection from "../hooks/useCmsCollection.js";
+import { firebaseReady } from "../firebase.js";
 
 export default function FacultyDetail() {
   const faculties = useCmsCollection("programs", defaultFaculties);
   const { slug } = useParams();
+  const [cmsWaiting, setCmsWaiting] = useState(firebaseReady);
+  useEffect(() => { if(!firebaseReady)return undefined; const timer=window.setTimeout(()=>setCmsWaiting(false),1800); return ()=>window.clearTimeout(timer); }, []);
   const faculty = faculties.find((item) => item.slug === slug);
+  if (!faculty && cmsWaiting) return <main id="main-content" className="section container">Loading faculty…</main>;
   if (!faculty) return <Navigate to="/programs" replace />;
 
   return (
