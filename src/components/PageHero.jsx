@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-export default function PageHero({ eyebrow, title, description, image = "/images/campus.jpg" }) {
+export default function PageHero({ eyebrow, title, description, image = "/slideimages/assembly.png" }) {
   return (
     <section className="page-hero" style={{ "--page-hero-image": 'url("' + image + '")' }}>
       <div className="container page-hero__content">
