@@ -17,7 +17,7 @@ export const school = {
 export const navigation = [
   { label: "Home", to: "/" }, { label: "About", to: "/about" },
   { label: "Programs", to: "/programs" }, { label: "Principal", to: "/principal" }, { label: "Teachers", to: "/teachers" },
-  { label: "Notices", to: "/notices" }, { label: "Gallery", to: "/gallery" },
+  { label: "Notices", to: "/notices" }, { label: "Documents", to: "/documents" }, { label: "Gallery", to: "/gallery" },
   { label: "Admissions", to: "/admissions" }
 ];
 
